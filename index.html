@@ -21,7 +21,33 @@ table{width:100%;border-collapse:collapse;font:12px ui-monospace,monospace}td,th
 .q{margin:14px 0;padding-top:12px;border-top:1px solid #e2d9ca}.opt{display:flex;gap:8px;padding:5px 8px;border-radius:7px;font-size:13px;cursor:pointer;align-items:flex-start}.opt.ok{background:#25845a22}.opt.no{background:#8b202022}
 .ov{position:fixed;inset:0;background:#1d1b1888;display:grid;place-items:center;padding:16px;z-index:9}.ov .card{width:min(420px,100%);display:grid;gap:8px}
 @media(max-width:700px){.grid{grid-template-columns:1fr}.ctl{grid-template-columns:1fr 1fr 40px}.brand{font-size:11px}.tab,.btn{padding:8px 7px;font-size:9px}}
-.lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:start}.lab .side{position:sticky;top:0;max-height:80vh;overflow:auto}@media(max-width:900px){.lab{grid-template-columns:1fr}}input[type=range]{accent-color:#102b50;padding:0;border:0;background:none;height:20px}.ro{background:#f7f2e9;border:1px solid #e2d9ca;border-radius:8px;padding:8px 10px;margin:10px 0 2px;font:11px/1.5 ui-monospace,monospace;color:#57524a;min-height:34px}.grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:9px 0;border-top:1px solid #e2d9ca}.cl{padding:7px 0;border-bottom:1px solid #eee7d8;font:12.5px/1.6 system-ui}.cl:last-child{border:0}.btn:hover,.tab:hover{border-color:#1d1b18}.side .ctl{grid-template-columns:1fr 44px}.side .ctl label{grid-column:1/3}.side .ctl input{grid-column:1}.lab .side{max-height:none;overflow:visible}</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script></head><body><div id="app"></div>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:start}.lab .side{position:sticky;top:0;max-height:80vh;overflow:auto}@media(max-width:900px){.lab{grid-template-columns:1fr}}input[type=range]{accent-color:#102b50;padding:0;border:0;background:none;height:20px}.ro{background:#f7f2e9;border:1px solid #e2d9ca;border-radius:8px;padding:8px 10px;margin:10px 0 2px;font:11px/1.5 ui-monospace,monospace;color:#57524a;min-height:34px}.grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:9px 0;border-top:1px solid #e2d9ca}.cl{padding:7px 0;border-bottom:1px solid #eee7d8;font:12.5px/1.6 system-ui}.cl:last-child{border:0}.btn:hover,.tab:hover{border-color:#1d1b18}.side .ctl{grid-template-columns:1fr 44px}.side .ctl label{grid-column:1/3}.side .ctl input{grid-column:1}.lab .side{max-height:none;overflow:visible}.math-display{display:block;overflow-x:auto;overflow-y:hidden;margin:.25em 0}.math-inline{display:inline-block;vertical-align:middle}</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css'"><script>
+// Load the KaTeX core. Physics Hub uses its own delimiter scanner below,
+// so it does not depend on KaTeX's separate auto-render extension.
+window.__physicsMathReady = (async () => {
+  const loadScript = (urls) => new Promise((resolve, reject) => {
+    let index = 0;
+    const attempt = () => {
+      if (index >= urls.length) return reject(new Error('All KaTeX script sources failed'));
+      const script = document.createElement('script');
+      script.src = urls[index++];
+      script.onload = () => resolve();
+      script.onerror = () => { script.remove(); attempt(); };
+      document.head.appendChild(script);
+    };
+    attempt();
+  });
+  await loadScript([
+    'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js',
+    'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js',
+    'https://unpkg.com/katex@0.16.9/dist/katex.min.js'
+  ]);
+  return !!(window.katex && typeof window.katex.renderToString === 'function');
+})().catch(error => {
+  console.error('Physics Hub: KaTeX failed to load.', error);
+  return false;
+});
+</script></head><body><div id="app"></div>
 <script>
 const ACC='10adca2c5a4aa6848b3d308adb958520461ac15cb6763bb2589eecb9ba4cc1dc'; // SHA-256 of the access code (default: NEWTON-2026)
 const RAW=String.raw`#P1 AP Physics 1
@@ -57,16 +83,62 @@ Electric Circuits::$J=\sigma E$, Ohm's law|Kirchhoff's rules|RC: $q=Q(1-e^{-t/RC
 Magnetic Fields::$\vec F=q\vec v\times\vec B$; $\vec F=I\vec L\times\vec B$|Biot-Savart: $d\vec B=\frac{\mu_0I\,d\vec l\times\hat r}{4\pi r^2}$|Ampère: $\oint\vec B\cdot d\vec l=\mu_0I_{enc}$|Solenoid $B=\mu_0nI$
 Electromagnetism::Faraday: $\varepsilon=-\frac{d\Phi_B}{dt}$; Lenz|Motional emf, eddy currents|$L$; $U=\tfrac12LI^2$; RL circuits|Maxwell's equations
 `,C={};let cur;RAW.split("\n").forEach(l=>{if(l[0]=="#"){const[k,...n]=l.slice(1).split(" ");C[k]={n:n.join(" "),u:[]};cur=C[k]}else if(l.trim()){const[t,q]=l.split("::");cur.u.push([t,q])}});
-const M=(e=document.body)=>window.renderMathInElement&&renderMathInElement(e,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false}),$=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const M=(root=document.body)=>{
+  const render=()=>{
+    if(!window.katex || typeof window.katex.renderToString!=='function'){
+      console.error('Physics Hub: KaTeX is unavailable. Check that the browser can load the KaTeX CDN.');
+      return;
+    }
+    const skip=new Set(['SCRIPT','STYLE','TEXTAREA','PRE','CODE','NOSCRIPT']);
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
+      acceptNode(node){
+        const p=node.parentElement;
+        if(!p || skip.has(p.tagName) || p.closest('.katex') || !node.nodeValue || !node.nodeValue.includes('$')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+    const pattern=/\$\$([\s\S]+?)\$\$|\$((?:\\.|[^$\\])+?)\$/g;
+    for(const node of nodes){
+      const text=node.nodeValue; pattern.lastIndex=0;
+      let match,last=0,found=false; const fragment=document.createDocumentFragment();
+      while((match=pattern.exec(text))){
+        found=true;
+        if(match.index>last) fragment.appendChild(document.createTextNode(text.slice(last,match.index)));
+        const display=match[1]!==undefined, tex=display?match[1]:match[2];
+        try{
+          const holder=document.createElement(display?'div':'span');
+          holder.className=display?'math-display':'math-inline';
+          holder.innerHTML=window.katex.renderToString(tex,{displayMode:display,throwOnError:false,strict:'ignore'});
+          fragment.appendChild(holder);
+        }catch(err){fragment.appendChild(document.createTextNode(match[0]));}
+        last=pattern.lastIndex;
+      }
+      if(found){
+        if(last<text.length) fragment.appendChild(document.createTextNode(text.slice(last)));
+        node.parentNode.replaceChild(fragment,node);
+      }
+    }
+  };
+  if(window.__physicsMathReady){
+    window.__physicsMathReady.then(loaded=>{if(loaded) requestAnimationFrame(render);});
+  }else if(window.katex){requestAnimationFrame(render);}
+},$=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const GRK={alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',epsilon:'ε',varepsilon:'ε',theta:'θ',lambda:'λ',mu:'μ',pi:'π',rho:'ρ',sigma:'σ',tau:'τ',phi:'φ',Phi:'Φ',omega:'ω',Omega:'Ω',eta:'η',nu:'ν',kappa:'κ',ell:'ℓ'},SUB='₀₁₂₃₄₅₆₇₈₉',SUP={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹','-':'⁻','+':'⁺'};
+const plain=t=>t.replace(/\$\$?([^$]+)\$\$?/g,(m,x)=>{let y=x;for(let i=0;i<3;i++)y=y.replace(/\\(?:text|mathrm|mathbf|vec|hat|bar)\{([^{}]*)\}/g,'$1').replace(/\\t?frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)').replace(/\\t?frac(\d)(\d)/g,'$1/$2').replace(/\\sqrt\{([^{}]*)\}/g,'√($1)');
+return y.replace(/\\left|\\right/g,'').replace(/\\cdot/g,'·').replace(/\\times/g,'×').replace(/\\approx/g,'≈').replace(/\\pm/g,'±').replace(/\\leq?\b/g,'≤').replace(/\\geq?\b/g,'≥').replace(/\\neq/g,'≠').replace(/\\(?:to|rightarrow)\b/g,'→').replace(/\\infty/g,'∞').replace(/\\(?:,|;|!|quad)/g,' ').replace(/\\([A-Za-z]+)/g,(a,n)=>GRK[n]||n).replace(/\^\{?([-+0-9]+)\}?/g,(a,n)=>[...n].map(c=>SUP[c]||c).join('')).replace(/_\{?([0-9]+)\}?/g,(a,n)=>[...n].map(c=>SUB[c]).join('')).replace(/_\{([^{}]*)\}/g,'$1').replace(/_(\w)/g,'$1').replace(/[{}]/g,'')});
+function fixOpts(){document.querySelectorAll('option').forEach(o=>{if(o.textContent.includes('$'))o.textContent=plain(o.textContent)});document.querySelectorAll('[title],[placeholder],[aria-label]').forEach(e=>['title','placeholder','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v&&v.includes('$'))e.setAttribute(a,plain(v))}));if(document.title.includes('$'))document.title=plain(document.title)}
+let _mq=0;new MutationObserver(()=>{if(_mq)return;_mq=1;requestAnimationFrame(()=>{_mq=0;fixOpts();M()})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+
 const db=JSON.parse(localStorage.ph||'{"users":{}}'),sv=()=>localStorage.ph=JSON.stringify(db);
 let me=localStorage.phs,S={c:'P1',t:'learn',u:0,m:'kin',reg:0,set:0},T=null,V={},LP=0;
 const U=()=>db.users[me],key=(u=S.u)=>S.c+':'+u,pg=k=>U().p[k]||(U().p[k]={att:[]});
 async function H(s){if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let x=5381;for(const c of s)x=(x*33^c.charCodeAt(0))>>>0;return'f'+x}
 async function GV(p,img){const u=U();if(!u.key)throw Error('Add your Groq API key in ⚙ Settings first.');const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+u.key},body:JSON.stringify({model:u.vmodel||'meta-llama/llama-4-scout-17b-16e-instruct',messages:[{role:'user',content:[{type:'text',text:p+'\nReply with only JSON: {"s":integer score,"f":"short feedback"}'},{type:'image_url',image_url:{url:img}}]}],max_completion_tokens:1000})}),j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);return JSON.parse(j.choices[0].message.content.match(/\{[\s\S]*\}/)[0])}
-const WK={er:0};function tw(id){const d=$('#w'+id);d.style.display=d.style.display=='none'?'block':'none'}
+const WK={er:0,h:{}};function wr(id,img){const c=$('#c'+id),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const im=new Image();im.onload=()=>{x.drawImage(im,0,0);const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const y=o.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,o.width,o.height);y.drawImage(c,0,0);T.dr[id]=o.toDataURL('image/png')};im.src=img}function wu(id,re){const H=WK.h[id];if(!H)return;const a=re?H.r:H.u,b=re?H.u:H.r;if(!a.length)return;b.push($('#c'+id).toDataURL());wr(id,a.pop())}document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||!WK.cur||/TEXTAREA|INPUT/.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(k=='z'||k=='y'){e.preventDefault();wu(WK.cur,k=='y'||e.shiftKey)}});function tw(id){const d=$('#w'+id);d.style.display=d.style.display=='none'?'block':'none'}
 function wc(id){const c=$('#c'+id);c.getContext('2d').clearRect(0,0,c.width,c.height);delete T.dr[id]}
 function initDr(){T.dr=T.dr||{};document.querySelectorAll('canvas.wk').forEach(c=>{const id=c.id.slice(1),x=c.getContext('2d');if(T.dr[id]){const im=new Image();im.onload=()=>x.drawImage(im,0,0);im.src=T.dr[id]}let on=0,lx,ly;const P=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
-c.onpointerdown=e=>{on=1;c.setPointerCapture(e.pointerId);[lx,ly]=P(e)};c.onpointermove=e=>{if(!on)return;const[a,b]=P(e);x.globalCompositeOperation=WK.er?'destination-out':'source-over';x.strokeStyle='#1d1b18';x.lineWidth=WK.er?16:2.2;x.lineCap='round';x.beginPath();x.moveTo(lx,ly);x.lineTo(a,b);x.stroke();lx=a;ly=b};c.onpointerup=()=>{if(!on)return;on=0;const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const y=o.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,o.width,o.height);y.drawImage(c,0,0);T.dr[id]=o.toDataURL('image/png')}})}
+c.onpointerdown=e=>{WK.cur=id;const H=WK.h[id]=WK.h[id]||{u:[],r:[]};H.u.push(c.toDataURL());H.r=[];on=1;c.setPointerCapture(e.pointerId);[lx,ly]=P(e)};c.onpointermove=e=>{if(!on)return;const[a,b]=P(e);x.globalCompositeOperation=WK.er?'destination-out':'source-over';x.strokeStyle='#1d1b18';x.lineWidth=WK.er?16:2.2;x.lineCap='round';x.beginPath();x.moveTo(lx,ly);x.lineTo(a,b);x.stroke();lx=a;ly=b};c.onpointerup=()=>{if(!on)return;on=0;const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const y=o.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,o.width,o.height);y.drawImage(c,0,0);T.dr[id]=o.toDataURL('image/png')}})}
 async function G(p,json=1){const u=U();if(!u.key)throw Error('Add your Groq API key in ⚙ Settings first.');if(u.key.startsWith('AIza'))throw Error('That looks like a Groq key. Paste a Groq key (gsk_…) in ⚙ Settings.');
 const md=u.model&&!/gemini/.test(u.model)?u.model:'openai/gpt-oss-120b';
 const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+u.key},body:JSON.stringify({model:md,messages:[{role:'user',content:json?p+'\nRespond with a single JSON object {"items": <the JSON array described above>} and nothing else.':p}],reasoning_effort:'medium',max_completion_tokens:12000,...(json?{response_format:{type:'json_object'}}:{})})});
@@ -596,9 +668,389 @@ $m\ddot x+b\dot x+kx=0$ gives $x=Ae^{-bt/2m}\cos\omega't$ with $\omega'=\sqrt{\o
 !ex Uniform rod, $L=1.5$ m, pivot at the end: $I=\frac{ML^2}{3}$, $d=\frac L2$, so $T=2\pi\sqrt{\frac{2L}{3g}}=2.0$ s.
 ## Practice
 ?$\omega_0=10$ rad/s and $\frac b{2m}=6$ s⁻¹. Find $\omega'$. || $\sqrt{100-36}=8$ rad/s.
-?How does the amplitude envelope decay? || Exponentially, as $e^{-bt/2m}$.`});const LABC={P1:['kin','proj','fbd','col','truss','osc'],P2:['efield','mag'],CM:['kin','proj','fbd','col','truss','osc'],CE:['efield','mag']};const LABU={'P1:0':'kin','P1:1':'fbd','P1:3':'col','P1:4':'truss','P1:6':'osc','CM:0':'kin','CM:3':'col','CM:4':'truss','CM:6':'osc','P2:1':'efield','P2:3':'mag','CE:0':'efield','CE:4':'mag'};const passed=a=>{const m=a.mc/a.mt;return a.ft?(m*.5+a.fs/a.ft*.5)>=.75:m>=.85};function unitClick(i){if(S.u==i)S.ov=!S.ov;else{S.u=i;S.l=0;S.ov=0}R()}function lessonsH(k){const raw=LES[k];if(!raw)return'';const ls=raw.includes('=== ')?raw.split('=== ').filter(Boolean).map(b=>{const i=b.indexOf('\n');return[b.slice(0,i),b.slice(i+1)]}):[['Overview',raw]],l=Math.min(S.l||0,ls.length-1),I=t=>E(t).replace(/\*(.+?)\*/g,'<i>$1</i>'),
-body=ls[l][1].split('\n').filter(x=>x.trim()).map(x=>x.startsWith('## ')?`<h3 style="margin:18px 0 6px;color:var(--navy);font-size:16px">${I(x.slice(3))}</h3>`:x.startsWith('!ex ')?`<div style="background:#f7f2e9;border:1px solid #e2d9ca;border-radius:9px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.65"><div class="meta" style="margin-bottom:4px">WORKED EXAMPLE</div>${I(x.slice(4))}</div>`:x.startsWith('!key ')?`<div style="border-left:4px solid var(--gold);background:#fbf3df;padding:8px 12px;margin:10px 0;font-size:14px;line-height:1.55"><b>Key idea.</b> ${I(x.slice(5))}</div>`:x[0]=='?'?`<details style="border:1px solid var(--border);border-radius:9px;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.55"><summary style="cursor:pointer"><b>Try it:</b> ${I(x.slice(1).split('||')[0])}</summary><div style="margin-top:6px;color:var(--green)"><b>Answer.</b> ${I(x.split('||')[1]||'')}</div></details>`:`<p style="font-size:14px;line-height:1.65;margin:6px 0">${I(x)}</p>`).join('');
-return`<div class="card"><div class="meta">${ls.length>1?'LESSONS IN THIS UNIT':'LESSON'}</div><div class="row" style="margin:6px 0 10px">${ls.map((a,i)=>`<button class="tab" aria-selected="${i==l}" onclick="S.l=${i};R()">${i+1}. ${E(a[0])}</button>`).join('')}</div><h2>${E(ls[l][0])}</h2>${body}<div class="row" style="margin-top:14px">${l>0?`<button class="btn" onclick="S.l=${l-1};R();scrollTo(0,0)">← PREVIOUS</button>`:''}${l<ls.length-1?`<button class="btn pri" onclick="S.l=${l+1};R()">NEXT LESSON →</button>`:`<button class="btn pri" onclick="S.t='tests';startT(S.u)">TAKE THE UNIT TEST →</button>`}</div></div>`}
+?How does the amplitude envelope decay? || Exponentially, as $e^{-bt/2m}$.`});Object.assign(LES,{'CE:0':String.raw`=== Fields from charge distributions
+## Superposition with integrals
+A continuous distribution is a sum of tiny point charges: $\vec E=\int\frac{k\,dq}{r^2}\hat r$ with $dq=\lambda\,dl$, $\sigma\,dA$ or $\rho\,dV$. Use symmetry first to cancel components.
+!key Choose $dq$, write its field, cancel the components that cancel by symmetry, then integrate what is left.
+!ex Ring of radius $R$ on its axis: only $E_z$ survives, $E_z=\frac{kQz}{(z^2+R^2)^{3/2}}$. At $z=R$: $E=\frac{kQ}{2\sqrt2R^2}=0.354\frac{kQ}{R^2}$.
+## Practice
+?A 4 nC point charge. $E$ at $r=2$ m? || $E=\frac{(9\times10^9)(4\times10^{-9})}{4}=9$ N/C.
+?What is $E$ at the center of a uniformly charged ring, and why? || Zero: opposite sides cancel by symmetry.
+=== Gauss's law
+## Statement
+$\oint\vec E\cdot d\vec A=\frac{Q_{enc}}{\varepsilon_0}$. It is always true, but it only *solves* for $E$ when symmetry makes $E$ constant on the surface.
+## Standard results
+Sphere (outside): $\frac{kQ}{r^2}$. Uniform solid sphere (inside): $\frac{kQr}{R^3}$. Infinite line: $\frac{\lambda}{2\pi\varepsilon_0r}$. Infinite plane: $\frac{\sigma}{2\varepsilon_0}$. Inside a conductor $E=0$. Try the Gaussian surface in the Electric field lab.
+!ex Uniform sphere $Q=8$ nC, $R=2$ cm, at $r=1$ cm: $E=\frac{(9\times10^9)(8\times10^{-9})(0.01)}{(0.02)^3}=9\times10^4$ N/C.
+## Practice
+?Infinite sheet with $\sigma=2\ \mu\text{C/m}^2$. Field? || $E=\frac{\sigma}{2\varepsilon_0}=1.13\times10^5$ N/C.
+?A conducting shell holds charge $Q$. Field inside the cavity (empty)? || Zero.`,'CE:1':String.raw`=== Potential from fields and charges
+## Definitions
+$V=-\int\vec E\cdot d\vec l$, and conversely $E_x=-\frac{dV}{dx}$. Point charge: $V=\frac{kq}{r}$; distributions: $V=\int\frac{k\,dq}{r}$ (a scalar, so no components to cancel).
+!ex $E=3x^2$ V/m: $\Delta V=-\int_0^23x^2dx=-8$ V. Ring on its axis: $V=\frac{kQ}{\sqrt{z^2+R^2}}$; $Q=2$ nC, $R=0.3$ m, $z=0.4$ m gives $V=\frac{(9\times10^9)(2\times10^{-9})}{0.5}=36$ V.
+## Practice
+?$V=5x^2-2$ (volts). Find $E_x$ at $x=0.3$ m. || $E_x=-\frac{dV}{dx}=-10x=-3$ V/m.
+?Why is $V$ at the ring's center easy but $E$ is zero? || $V$ sums scalar contributions; $E$ vectors cancel.
+=== Energy of charge configurations
+## Potential energy
+$U=\frac{kq_1q_2}{r}$ for a pair; for a collection, sum over all pairs. A charge moving through $\Delta V$ gains $K=-q\Delta V$.
+!ex 2 nC and 3 nC, 0.3 m apart: $U=\frac{(9\times10^9)(6\times10^{-18})}{0.3}=1.8\times10^{-7}$ J. Three equal charges $q$ at the corners of a triangle with side $a$: $U=\frac{3kq^2}{a}$.
+## Practice
+?An electron is accelerated through 100 V. Find its speed. || $K=1.6\times10^{-17}$ J, $v=\sqrt{\frac{2K}{m}}=5.9\times10^6$ m/s.
+?How much work moves a charge along an equipotential? || Zero.`});Object.assign(LES,{'CE:2':String.raw`=== Conductors and capacitance
+## Conductors in equilibrium
+$E=0$ inside, all excess charge sits on the surface, and the whole conductor is at one potential.
+## Capacitance
+$C=\frac QV$. Parallel plates: $C=\frac{\kappa\varepsilon_0A}{d}$. Isolated sphere: $C=4\pi\varepsilon_0R$. A dielectric multiplies $C$ by $\kappa$.
+!ex $A=0.01$ m², $d=1$ mm: $C=\frac{(8.85\times10^{-12})(0.01)}{0.001}=88.5$ pF. A sphere with $R=0.1$ m has $C=11.1$ pF.
+## Practice
+?The plate separation is doubled. What happens to $C$? || It halves.
+?A $\kappa=3$ dielectric fills the gap. New capacitance? || Three times larger.
+=== Combinations, energy and dielectrics
+## Combining
+Parallel: $C_{eq}=C_1+C_2$. Series: $\frac1{C_{eq}}=\frac1{C_1}+\frac1{C_2}$.
+## Energy
+$U=\tfrac12CV^2=\frac{Q^2}{2C}$. Energy density of a field: $u=\tfrac12\varepsilon_0E^2$.
+!key Disconnected from the battery, $Q$ stays constant. Still connected, $V$ stays constant. Decide which before reasoning about a dielectric.
+!ex 2 μF and 4 μF: series $\frac43=1.33$ μF, parallel 6 μF. 12 V across 6 μF stores $\tfrac12(6\times10^{-6})(144)=4.3\times10^{-4}$ J.
+## Practice
+?A charged capacitor is disconnected and a dielectric is inserted. What happens to $V$ and $U$? || $Q$ is fixed and $C$ rises, so $V=Q/C$ falls and $U=\frac{Q^2}{2C}$ falls.
+?Energy density where $E=10^5$ V/m? || $\tfrac12(8.85\times10^{-12})(10^{10})=0.044$ J/m³.`,'CE:3':String.raw`=== Current, resistance and Kirchhoff's rules
+## Microscopic view
+$I=\int\vec J\cdot d\vec A$, $\vec J=\sigma\vec E$, and $R=\frac{\rho L}{A}$. For a uniform wire $J=\frac IA$.
+## Kirchhoff
+Loop rule: $\sum\Delta V=0$. Junction rule: $\sum I_{in}=\sum I_{out}$. Name currents, pick directions, and a negative answer just means the guess was backwards.
+!ex Copper wire, $\rho=1.7\times10^{-8}$ Ω m, $L=10$ m, $A=10^{-6}$ m²: $R=0.17\ \Omega$. A 12 V battery with 2 Ω and 4 Ω in series: $12-2I-4I=0$, so $I=2$ A.
+## Practice
+?2 A flows through a wire of area $10^{-6}$ m². Current density? || $J=2\times10^6$ A/m².
+?Doubling a wire's length and radius: what happens to $R$? || Length doubles $R$, radius doubled makes area 4×, so $R$ is halved overall.
+=== RC circuits
+## Charging
+$q=Q_f\left(1-e^{-t/RC}\right)$, $I=\frac VRe^{-t/RC}$, time constant $\tau=RC$.
+## Discharging
+$q=Q_0e^{-t/RC}$, and the current decays at the same rate. Derive with $R\frac{dq}{dt}+\frac qC=0$.
+!ex $R=10$ kΩ, $C=100$ μF gives $\tau=1$ s. Charging from a 12 V battery: $V_C(1\,\text{s})=12(1-e^{-1})=7.6$ V. Initial current: $\frac{12}{10^4}=1.2$ mA.
+## Practice
+?After two time constants of discharging, what fraction of the charge remains? || $e^{-2}=13.5\%$.
+?At the instant a switch charges an empty capacitor, what does it act like? || A wire (no voltage across it); later it acts like an open circuit.`,'CE:4':String.raw`=== Magnetic forces
+## Force laws
+$\vec F=q\vec v\times\vec B$ and $d\vec F=I\,d\vec l\times\vec B$. The magnetic force does no work on a moving charge.
+## Motion in fields
+Circular path: $r=\frac{mv}{qB}$. Velocity selector: straight line when $qE=qvB$, so $v=\frac EB$. Explore both in the Magnetic field lab.
+!ex $E=10^5$ V/m, $B=0.5$ T: $v=2\times10^5$ m/s. A proton at that speed has $r=\frac{(1.67\times10^{-27})(2\times10^5)}{(1.6\times10^{-19})(0.5)}=4.2$ mm.
+## Practice
+?A curved wire carries 3 A between two points 0.4 m apart in a uniform 0.5 T field. Net force? || $F=IL_{chord}B\sin\theta=0.6$ N at most (for the chord $\perp B$).
+?Why does $B$ not change a charge's kinetic energy? || The force is perpendicular to the velocity, so it does no work.
+=== Sources of magnetic fields
+## Biot-Savart and Ampère
+$d\vec B=\frac{\mu_0}{4\pi}\frac{I\,d\vec l\times\hat r}{r^2}$; $\oint\vec B\cdot d\vec l=\mu_0I_{enc}$. Use Ampère when symmetry allows.
+## Standard results
+Long wire: $B=\frac{\mu_0I}{2\pi r}$. Loop center: $B=\frac{\mu_0I}{2R}$. Solenoid: $B=\mu_0nI$.
+!ex $I=10$ A at $r=5$ cm: $B=\frac{(4\pi\times10^{-7})(10)}{2\pi(0.05)}=4\times10^{-5}$ T. A solenoid with $n=1000$/m and 2 A: $B=2.5\times10^{-3}$ T.
+## Practice
+?Two parallel wires carry 5 A each, 0.1 m apart. Force per length? || $\frac{\mu_0I_1I_2}{2\pi d}=5\times10^{-5}$ N/m.
+?Inside a wire of radius $R$ with uniform current, $B$ at $r=R/2$ compared with at the surface? || Half as large ($B\propto r$ inside).`,'CE:5':String.raw`=== Faraday's law and Lenz's law
+## Induced emf
+$\varepsilon=-\frac{d\Phi_B}{dt}$, with $\Phi_B=\int\vec B\cdot d\vec A$. The minus sign (Lenz) means the induced current opposes the change in flux.
+## Motional emf
+A rod of length $L$ moving at $v$ across $B$: $\varepsilon=BLv$.
+!ex $B=0.2t$ T through $A=0.05$ m²: $\varepsilon=-0.05(0.2)=-0.01$ V. For $B=B_0\sin\omega t$: $\varepsilon=-AB_0\omega\cos\omega t$.
+## Practice
+?$A=0.01$ m², $B=0.5\sin(100t)$. Maximum emf? || $\varepsilon_{max}=AB_0\omega=0.5$ V.
+?A magnet's north pole approaches a loop. Which way does the loop's field point? || Away from the magnet, opposing the increase.
+=== Inductance and Maxwell's equations
+## Inductors
+$\varepsilon=-L\frac{dI}{dt}$ and $U=\tfrac12LI^2$. An inductor resists changes in current.
+## RL circuits
+$I=\frac VR\left(1-e^{-Rt/L}\right)$ with $\tau=\frac LR$, the mirror of the RC circuit.
+## Maxwell
+Gauss (E), Gauss (B: no monopoles), Faraday, and Ampère-Maxwell, $\oint\vec B\cdot d\vec l=\mu_0\left(I+\varepsilon_0\frac{d\Phi_E}{dt}\right)$, which predicts electromagnetic waves.
+!ex $L=0.5$ H, $R=10\ \Omega$, $V=20$ V: $\tau=0.05$ s, final $I=2$ A, $I(\tau)=2(1-e^{-1})=1.26$ A, stored energy $\tfrac12(0.5)(4)=1$ J.
+## Practice
+?$L=0.2$ H and $\frac{dI}{dt}=4$ A/s. emf magnitude? || $\varepsilon=0.8$ V.
+?Right after the switch closes in an RL circuit, what is $I$? || Zero: the inductor opposes the sudden change.`});Object.assign(LES,{'P1:0':String.raw`=== 1. Where are you? Position, distance and displacement
+## Why we start here
+Physics is the study of how things move and why. Before we can say *how fast* something moves, we need a clear way to say *where* it is. Everything in kinematics (the math of motion) is built on this idea.
+## Position and the origin
+Position, written $x$, tells you where an object is compared with a chosen starting point called the **origin** ($x=0$). You get to choose the origin and which direction is positive. A common choice: right is $+$, left is $-$ (or up is $+$, down is $-$). Once chosen, **stick with it for the whole problem**.
+## Distance vs displacement
+**Distance** is how much ground you covered in total, like the odometer in a car. It is never negative. **Displacement** is how far you ended up from where you started, in a direction: $\Delta x=x_f-x_i$. It can be positive, negative or zero.
+## Scalars and vectors
+A **scalar** has only a size (distance, speed, time, mass). A **vector** has size *and* direction (displacement, velocity, acceleration, force). In one dimension we show direction with a plus or minus sign.
+!key Distance asks "how much ground?" Displacement asks "where did I end up compared with where I began?"
+!ex A student walks 3 m east, then 5 m west. Take east as positive. Step 1: distance $=3+5=8$ m. Step 2: final position $x_f=3-5=-2$ m, starting at $x_i=0$. Step 3: displacement $\Delta x=-2-0=-2$ m, meaning 2 m west of the start.
+!ex A runner completes one lap of a 400 m track in 80 s. Distance $=400$ m, displacement $=0$ (back at the start). Average speed $=\frac{400}{80}=5$ m/s, but average velocity $=\frac{0}{80}=0$.
+## Practice
+?A runner goes 40 m east then 10 m west. What is the displacement (east positive)? || $\Delta x=40-10=30$ m east.
+?For the same runner, what is the total distance? || $d=40+10=50$ m.
+?A lap around a 400 m track ends where it began. What is the displacement? || $\Delta x=0$ m.
+=== 2. Speed, velocity and acceleration
+## Speed vs velocity
+**Average speed** $=\frac{\text{distance}}{\text{time}}$ is a scalar. **Average velocity** $=\frac{\Delta x}{\Delta t}$ is a vector, so its sign gives direction. Units: meters per second (m/s).
+## Acceleration: change in velocity
+Acceleration is *how quickly velocity changes*: $a=\frac{\Delta v}{\Delta t}=\frac{v_f-v_i}{t}$, in m/s². An acceleration of $3\,\text{m/s}^2$ means velocity increases by 3 m/s every second.
+## The sign rule that fixes most mistakes
+If $v$ and $a$ have the **same sign**, the object speeds up. If they have **opposite signs**, it slows down. Negative acceleration does not always mean slowing down: it depends on the direction of $v$.
+!key Velocity tells you where the object is *going*. Acceleration tells you how the velocity is *changing*. An object can have zero velocity and nonzero acceleration (the top of a thrown ball).
+!ex A car speeds from 0 to 27 m/s in 9 s. $a=\frac{27-0}{9}=3\,\text{m/s}^2$. A train slows from 30 m/s to 12 m/s in 6 s: $a=\frac{12-30}{6}=-3\,\text{m/s}^2$ (same size, opposite effect).
+!ex A cyclist has $v_i=+4$ m/s and $a=-2\,\text{m/s}^2$. After 1 s: $v=2$ m/s. After 2 s: $v=0$. After 3 s: $v=-2$ m/s. The cyclist slowed, stopped, then reversed: $a$ never changed.
+## Practice
+?A car's speed rises from 5 m/s to 20 m/s in 3 s. Find $a$. || $a=\frac{20-5}{3}=5$ m/s².
+?A ball has $v=+6$ m/s and $a=-3$ m/s². Is it speeding up or slowing down? || Slowing down, because $v$ and $a$ have opposite signs.
+?An object moves $+12$ m in 4 s. What is its average velocity? || $v=\frac{12}{4}=3$ m/s.
+=== 3. Reading motion graphs
+## Three graphs, one story
+Motion can be shown on a position-time ($x$-$t$), velocity-time ($v$-$t$) or acceleration-time ($a$-$t$) graph. They are linked by two ideas: **slope** and **area**.
+## The rules
+$x$-$t$: slope $=v$. $v$-$t$: slope $=a$ and area $=\Delta x$. $a$-$t$: area $=\Delta v$. Area below the axis counts as negative displacement.
+## Shapes to recognize
+Flat $x$-$t$: at rest. Straight sloped $x$-$t$: constant velocity. Curved $x$-$t$: changing velocity. Flat $v$-$t$: constant velocity (zero acceleration). Sloped straight $v$-$t$: constant acceleration. Open the Kinematics lab and switch the axes to see these.
+!key On a $v$-$t$ graph, **slope is acceleration, area is displacement.** If $v$ is below the axis the object moves in the negative direction.
+!ex A $v$-$t$ graph rises from 0 to 8 m/s over 0 to 4 s, stays at 8 m/s from 4 to 7 s, then falls to 0 by 9 s. Accelerations: $\frac{8}{4}=2$, $0$, and $\frac{0-8}{2}=-4$ m/s². Displacement = area: triangle $\tfrac12(4)(8)=16$, rectangle $8(3)=24$, triangle $\tfrac12(2)(8)=8$. Total $=48$ m.
+!ex An $x$-$t$ graph passes through $(2\,\text{s},\,6\,\text{m})$ and $(6\,\text{s},\,18\,\text{m})$ as a straight line. Slope $=\frac{18-6}{6-2}=3$ m/s, constant velocity.
+## Practice
+?A $v$-$t$ line goes from $(0\,\text{s},\,2\,\text{m/s})$ to $(4\,\text{s},\,10\,\text{m/s})$. Find the acceleration. || $a=\frac{10-2}{4}=2$ m/s².
+?A $v$-$t$ triangle has base 5 s and height 10 m/s. Find the displacement. || $\Delta x=\tfrac12(5)(10)=25$ m.
+?A $v$-$t$ graph is a horizontal line at $-3$ m/s for 4 s. Find the displacement. || $\Delta x=(-3)(4)=-12$ m.
+=== 4. The constant-acceleration equations
+## Where they come from
+When $a$ is constant, the $v$-$t$ graph is a straight line. Its slope gives $v=v_0+at$. The area under it (a trapezoid with average height $\frac{v_0+v}{2}$) gives $\Delta x=\frac{v_0+v}{2}t$. Substituting the first into the second gives the other equations.
+## The three equations
+$v=v_0+at$ (no $\Delta x$). $\Delta x=v_0t+\tfrac12at^2$ (no $v$). $v^2=v_0^2+2a\Delta x$ (no $t$).
+## A reliable method
+Step 1: draw a quick sketch and pick a positive direction. Step 2: list the five variables ($v_0,\,v,\,a,\,\Delta x,\,t$) and write what is given. Step 3: pick the equation that leaves out the variable you neither know nor need. Step 4: solve, then check the sign and size.
+!key These equations only work while $a$ is constant. If the acceleration changes, split the motion into stages and apply them to each stage.
+!ex A car at 15 m/s speeds up at $2\,\text{m/s}^2$ over 100 m. $v^2=15^2+2(2)(100)=625$, so $v=25$ m/s. Time: $t=\frac{25-15}{2}=5$ s.
+!ex (AP style, two stages) A car starts from rest, accelerates at $3\,\text{m/s}^2$ for 6 s, then brakes at $-4\,\text{m/s}^2$ to a stop. Stage 1: $v=18$ m/s, $\Delta x_1=\tfrac12(3)(36)=54$ m. Stage 2: $\Delta x_2=\frac{0-18^2}{2(-4)}=40.5$ m, $t_2=\frac{0-18}{-4}=4.5$ s. Total $=94.5$ m in $10.5$ s.
+!ex (AP style, catch-up) A speeder passes a parked police car at a constant 20 m/s. The police car starts 5 s later with $a=4\,\text{m/s}^2$. Setting positions equal with $t$ measured from the police start: $20(t+5)=\tfrac12(4)t^2$, so $t^2-10t-50=0$ and $t=\frac{10+\sqrt{300}}{2}=13.7$ s. They meet $20(18.7)=373$ m from the start.
+## Practice
+?A car starting from rest accelerates at $2\,\text{m/s}^2$ for 6 s. How far does it travel? || $\Delta x=\tfrac12(2)(36)=36$ m.
+?A car at 30 m/s brakes at $-5\,\text{m/s}^2$ until it stops. What is the stopping distance? || $\Delta x=\frac{0-900}{2(-5)}=90$ m.
+?A cyclist accelerates from rest at $2\,\text{m/s}^2$ for 5 s, then holds that speed for 10 s. What is the total distance? || $\Delta x=25+10(10)=125$ m.
+=== 5. Free fall
+## One acceleration for everything
+Near Earth, ignoring air, every falling object accelerates downward at $g=9.8\,\text{m/s}^2$ (AP problems often say use $10\,\text{m/s}^2$). Heavy and light objects fall together. Choose up as positive and then $a=-g$ throughout the whole flight, **including at the top**.
+## Going up and coming down
+A thrown ball slows going up, is momentarily at rest at the top ($v=0$ but $a=-g$), then speeds up coming down. The path is symmetric: time up equals time down, and it returns to the launch height at the launch speed but pointing the other way.
+!key At the top of the path $v=0$ but $a\ne0$. Gravity does not turn off.
+!ex A ball is thrown up at 20 m/s ($g=10$). Time to the top: $t=\frac{20}{10}=2$ s. Height: $h=\frac{20^2}{2(10)}=20$ m. Total time in the air $=4$ s. Returns at $v=-20$ m/s.
+!ex (AP style) A ball is thrown **down** at 10 m/s from a 45 m cliff ($g=10$). Taking down as positive: $45=10t+5t^2$, so $t^2+2t-9=0$ and $t=-1+\sqrt{10}=2.2$ s. Impact speed: $v^2=10^2+2(10)(45)=1000$, so $v=32$ m/s.
+## Practice
+?A rock is dropped from 20 m ($g=10$). How long does it fall? || $t=\sqrt{\frac{2(20)}{10}}=2$ s.
+?A ball is thrown straight up at 30 m/s. What is its maximum height ($g=10$)? || $h=\frac{30^2}{2(10)}=45$ m.
+?A ball is thrown straight up at 30 m/s. How long is it in the air ($g=10$)? || $t=\frac{2(30)}{10}=6$ s.
+=== 6. Projectile motion
+## The big idea
+Horizontal and vertical motion are independent. Horizontally there is no acceleration ($a_x=0$), so $v_x$ is constant. Vertically the acceleration is $a_y=-g$. The only thing that links them is the **time** $t$.
+## Launch at an angle
+Split the launch speed $v$ at angle $\theta$: $v_x=v\cos\theta$ and $v_{y0}=v\sin\theta$. Solve the vertical motion for time, then find the horizontal distance with $x=v_xt$.
+!key Solve vertical for time, horizontal for distance. Never mix a horizontal number into a vertical equation.
+!ex A ball is kicked horizontally at 12 m/s from a 45 m cliff ($g=10$). Vertical: $45=5t^2$, so $t=3$ s. Horizontal: $x=12(3)=36$ m.
+!ex A ball is launched at 25 m/s at 37° above horizontal on level ground ($\sin37°=0.6$, $\cos37°=0.8$). $v_x=20$, $v_{y0}=15$. Time: $t=\frac{2(15)}{10}=3$ s. Range: $20(3)=60$ m.
+!ex (AP style) A ball is launched at 20 m/s at 30° from the top of a 25 m cliff ($g=10$). $v_x=17.3$, $v_{y0}=10$. Landing: $0=25+10t-5t^2$, so $t^2-2t-5=0$ and $t=1+\sqrt6=3.45$ s. Range $=17.3(3.45)=59.7$ m. Impact: $v_y=10-10(3.45)=-24.5$, so $v=\sqrt{17.3^2+24.5^2}=30$ m/s (check with energy: $\tfrac12v^2=\tfrac12(20)^2+10(25)$).
+## Practice
+?A ball rolls off a 20 m table-top cliff at 8 m/s horizontally ($g=10$). How far from the base does it land? || $t=2$ s, so $x=8(2)=16$ m.
+?A projectile launches at 50 m/s at 53° ($\sin53°=0.8$, $\cos53°=0.6$, $g=10$). What is the time of flight on level ground? || $t=\frac{2(40)}{10}=8$ s.
+?For that same launch, what is the range? || $x=30(8)=240$ m.`});Object.assign(LES,{'P1:1':String.raw`=== 1. What is a force?
+## Pushes and pulls
+A **force** is a push or a pull on an object. Forces are measured in **newtons (N)**. One newton is roughly the weight of a small apple. Forces are **vectors**: they have a size and a direction, so we draw them as arrows and add them with signs (or components).
+## Contact and long-range forces
+Contact forces need touching: pushes, tension in a rope, friction, the normal force from a surface. Long-range forces act across empty space: gravity (and later, electric and magnetic forces).
+## The net force
+The **net force** $\sum F$ is the total of all forces, added as vectors. If forces point opposite ways, subtract. Everything about how an object accelerates depends on the net force, not on any single force.
+!key Forces never "belong" to an object. Every force is exerted *by* something *on* the object you are studying. Always be able to name both.
+!ex A box is pushed right with 30 N and left with 12 N. Take right as positive: $\sum F=30-12=+18$ N, so the net force is 18 N to the right. Two forces of 5 N (up) and 5 N (down) give $\sum F=0$.
+!ex Two students pull a cart at right angles with 3 N east and 4 N north. The net force has size $\sqrt{3^2+4^2}=5$ N (the 3-4-5 triangle) at $\tan^{-1}\frac43=53°$ north of east.
+## Practice
+?A crate has 50 N pushing right and 20 N of friction pushing left. Find the net force (right positive). || $\sum F=50-20=30$ N.
+?Forces of 6 N east and 8 N north act on an object. Find the size of the net force. || $F=\sqrt{6^2+8^2}=10$ N.
+=== 2. Newton's first law and inertia
+## The first law
+An object keeps doing what it is doing (staying at rest, or moving at constant velocity in a straight line) unless the **net force** on it is not zero. This tendency to resist changes in motion is called **inertia**, and more mass means more inertia.
+## Equilibrium
+When $\sum F=0$ the object is in **equilibrium** and its velocity does not change. This includes both resting objects and objects moving at constant velocity.
+!key Constant velocity does **not** require a net force. A car cruising at 25 m/s on a level road has engine force balanced by air resistance and friction.
+!ex A hockey puck slides at constant velocity on ice. Horizontally there are no unbalanced forces, so $\sum F_x=0$. Vertically the normal force equals the weight: $N=mg$.
+!ex A 2 kg book rests on a table. $N-mg=0$, so $N=2(10)=20$ N. A hand pushes it down with 5 N: $N=mg+5=25$ N, still equilibrium.
+## Practice
+?A 4 kg block hangs at rest from a rope ($g=10$). Find the tension. || $T=mg=40$ N.
+?A sled moves at constant velocity pulled by a 15 N horizontal rope. What is the friction force? || $f=15$ N.
+=== 3. Newton's second law
+## The law that does the work
+$\sum F=ma$. The acceleration points the same way as the net force. Mass is how much matter an object has (kg, never changes). **Weight** $F_g=mg$ is a force (N) that changes with location.
+## Applying it step by step
+Step 1: choose one object. Step 2: pick axes. Step 3: write every force with its sign. Step 4: set $\sum F=ma$ along each axis. Step 5: solve. For linked objects, either treat each separately or treat the system as one object.
+!key The net force sets the acceleration. Doubling the net force doubles $a$; doubling the mass halves $a$.
+!ex A 5 kg box feels a 20 N net force: $a=\frac{20}{5}=4\,\text{m/s}^2$. A 70 kg person in an elevator accelerating **up** at $2\,\text{m/s}^2$ ($g=10$): $N-mg=ma\Rightarrow N=70(10+2)=840$ N. Accelerating **down** at $2$: $N=70(10-2)=560$ N.
+!ex (AP style, Atwood) Masses 3 kg and 1 kg hang over a light frictionless pulley ($g=10$). Equations: $30-T=3a$ and $T-10=1a$. Add them: $20=4a$, so $a=5\,\text{m/s}^2$ and $T=15$ N. Note $T$ is less than the 30 N weight of the heavy block.
+!ex (AP style, table and hanging) A 3 kg block on a frictionless table is tied over a pulley to a 2 kg hanging block. For the system $20=5a$, so $a=4\,\text{m/s}^2$. For the table block $T=3(4)=12$ N.
+## Practice
+?A 2 kg object has 10 N right and 4 N left acting on it. Find its acceleration (right positive). || $a=\frac{10-4}{2}=3$ m/s².
+?A 60 kg person stands on a scale in an elevator accelerating up at $2\,\text{m/s}^2$ ($g=10$). What does the scale read? || $N=60(10+2)=720$ N.
+?Two blocks of 2 kg and 4 kg touch on a frictionless table. A 12 N force pushes the 2 kg block. Find the force the 2 kg block exerts on the 4 kg block. || $a=2$ m/s², so $F=4(2)=8$ N.
+=== 4. Newton's third law and free-body diagrams
+## The third law
+If object A pushes on B, then B pushes back on A with the **same size** and **opposite direction**. These two forces act on **different** objects, so they never cancel in a free-body diagram.
+## Drawing a free-body diagram (FBD)
+Draw only the object, as a dot. Draw every force **on** it as an arrow starting at the dot, with its direction right and a label: weight $mg$ (down), normal force $N$ (perpendicular to the surface), tension $T$ (along a rope), friction $f$ (along the surface, opposing motion or tendency to slide). Never draw forces the object exerts on others, and do not draw "$ma$" as a force.
+!key Weight and normal force are **not** a third-law pair (they act on the same object and are different types of force). The pair of Earth pulling you down is you pulling Earth up.
+!ex A truck hits a small car. During the collision the force of the truck on the car equals the force of the car on the truck in size. The car's acceleration is larger only because its mass is smaller.
+!ex A 2 kg block is pulled up a rough ramp. Forces on the dot: weight down, normal perpendicular to the ramp, applied pull up the ramp, friction down the ramp. Four arrows, all starting at the dot.
+## Practice
+?A 10 kg block sits on a table ($g=10$). What is the normal force? || $N=mg=100$ N.
+?A person pushes a wall with 80 N. What force does the wall exert on the person? || $F=80$ N.
+=== 5. Friction and inclines
+## Two kinds of friction
+**Static friction** holds an object that is not sliding: $f_s\le\mu_sN$ (it adjusts up to this limit). **Kinetic friction** acts once sliding: $f_k=\mu_kN$. Usually $\mu_k<\mu_s$. Friction depends on $N$, not on the contact area.
+## Inclines
+Tilt the axes: one along the slope, one perpendicular. The weight splits into $mg\sin\theta$ (along the slope, downhill) and $mg\cos\theta$ (into the slope), so $N=mg\cos\theta$ on a plain incline.
+!key On an incline, $N=mg\cos\theta$ only if nothing else pushes into or pulls away from the surface. Always recompute $N$ from the perpendicular axis.
+!ex A 5 kg block slides down a 30° incline with $\mu_k=0.2$ ($g=10$). $N=50\cos30°=43.3$ N, $f_k=0.2(43.3)=8.7$ N, down-slope force $=50\sin30°=25$ N. $a=\frac{25-8.7}{5}=3.3\,\text{m/s}^2$.
+!ex (AP style, angled pull) A 2 kg block is pulled by 10 N at 30° above the horizontal, $\mu_k=0.2$. Vertical: $N=20-10\sin30°=15$ N. Friction $=3$ N. Horizontal: $a=\frac{10\cos30°-3}{2}=2.8\,\text{m/s}^2$.
+!ex A block stays at rest on an incline if $\tan\theta\le\mu_s$. With $\mu_s=0.58$ the largest angle is $\tan^{-1}(0.58)\approx30°$.
+## Practice
+?A 10 kg crate on a floor with $\mu_s=0.5$ is pushed with 40 N ($g=10$). What is the friction force? || The limit is $\mu_sN=0.5(100)=50$ N, which is not reached, so $f_s=40$ N.
+?A 4 kg block slides at constant speed down an incline of angle 30° ($g=10$). What is the friction force? || $f=mg\sin30°=20$ N.
+?A 5 kg block on a 30° frictionless incline: what is its acceleration ($g=10$)? || $a=g\sin30°=5$ m/s².
+=== 6. Circular motion and gravity
+## Moving in a circle
+An object moving in a circle at constant speed is still accelerating: its direction keeps changing. The acceleration points to the center, $a_c=\frac{v^2}{r}$, and the net force toward the center is $F_c=\frac{mv^2}{r}$.
+!key "Centripetal force" is a job description, not a new force. It is the net of real forces (tension, friction, normal, gravity) that points toward the center.
+## Universal gravitation
+$F=\frac{Gm_1m_2}{r^2}$, so the field strength $g=\frac{GM}{r^2}$ falls as the square of the distance from the center.
+!ex A 1000 kg car rounds a flat curve of radius 50 m at 10 m/s. $F=\frac{1000(100)}{50}=2000$ N, supplied by static friction. The needed coefficient is $\mu_s=\frac{v^2}{rg}=\frac{100}{500}=0.2$.
+!ex (AP style) A 0.5 kg ball swings on a 1 m string in a vertical circle ($g=10$). At the bottom, speed 5 m/s: $T-mg=\frac{mv^2}{r}$, so $T=5+0.5(25)=17.5$ N. At the top the minimum speed is when $T=0$: $mg=\frac{mv^2}{r}$, so $v=\sqrt{gr}=3.2$ m/s.
+## Practice
+?A 2 kg mass moves in a horizontal circle of radius 4 m at 6 m/s. Find the centripetal force. || $F=\frac{2(36)}{4}=18$ N.
+?At what distance from Earth's center (in Earth radii $R$) is $g$ one-ninth of its surface value? || $g\propto\frac{1}{r^2}$, so $r=3R$.
+?A 60 kg astronaut is on the Moon where $g=1.6$ m/s². What is the weight? || $F_g=60(1.6)=96$ N.`});Object.assign(LES,{'P1:2':String.raw`=== 1. What is work?
+## Energy: the ability to change things
+**Energy** is a measure of how much change a system can cause. It comes in forms (motion, height, springs, heat) but it is never created or destroyed, only moved around. We measure it in **joules (J)**.
+## Work: energy moved by a force
+**Work** is energy transferred when a force moves something through a distance: $W=Fd\cos\theta$, where $\theta$ is the angle between the force and the displacement. Only the part of the force **along** the motion does work.
+## Positive, negative and zero work
+Force along the motion: $W>0$ (energy added). Force opposite the motion (like friction): $W<0$ (energy removed). Force perpendicular to the motion ($\theta=90°$): $W=0$.
+!key Work needs both a force *and* a displacement along that force. Carrying a bag horizontally at constant speed: gravity and your lifting force are perpendicular to the motion, so neither does work on it.
+!ex You push a box 3 m with a 20 N force along the motion: $W=20(3)\cos0°=60$ J. A 10 N rope at 60° above the horizontal pulls a cart 4 m: $W=10(4)\cos60°=20$ J. Kinetic friction of 5 N over 3 m of sliding: $W=5(3)\cos180°=-15$ J.
+## Practice
+?A 15 N force acts along the motion of a cart for 4 m. How much work does it do? || $W=15(4)=60$ J.
+?A 10 N force acts perpendicular to a 5 m displacement. How much work does it do? || $W=10(5)\cos90°=0$ J.
+?A 12 N force at 60° to the displacement acts over 5 m. How much work does it do? || $W=12(5)\cos60°=30$ J.
+=== 2. Kinetic energy and the work-energy theorem
+## Energy of motion
+**Kinetic energy** is $K=\tfrac12mv^2$. Notice the square: doubling speed quadruples $K$. Kinetic energy is a scalar and is never negative.
+## The work-energy theorem
+The **net** work done on an object equals its change in kinetic energy: $W_{net}=\Delta K=K_f-K_i$. Positive net work speeds it up, negative net work slows it down.
+!key Use the *net* work (include friction and every force that does work). If all forces are listed, $W_{net}=\sum F\,d\cos\theta$ for each.
+!ex A 2 kg cart speeds from 3 m/s to 5 m/s. $\Delta K=\tfrac12(2)(5^2-3^2)=16$ J, so 16 J of net work was done on it.
+!ex (AP style) A 1000 kg car moving at 20 m/s brakes with a constant 5000 N friction force. $K_i=\tfrac12(1000)(400)=200\,000$ J. Work by friction $=-5000\,d$. Setting $-5000d=0-200\,000$ gives $d=40$ m. If the speed were doubled the distance would be 4 times as large.
+## Practice
+?A 4 kg object moves at 5 m/s. What is its kinetic energy? || $K=\tfrac12(4)(25)=50$ J.
+?A 2 kg object starts from rest and receives 36 J of net work. What is its final speed? || $36=\tfrac12(2)v^2$, so $v=6$ m/s.
+?A 1000 kg car at 20 m/s is stopped by an 8000 N braking force. How far does it travel? || $8000d=200000$, so $d=25$ m.
+=== 3. Potential energy and conservation of energy
+## Stored energy
+**Gravitational potential energy** near Earth: $U_g=mgh$. Only the *change* in height matters, so you can place $h=0$ anywhere convenient. **Spring potential energy**: $U_s=\tfrac12kx^2$.
+## Conservation of mechanical energy
+With no friction or other outside work: $K_i+U_i=K_f+U_f$. If there is friction or an applied force: $K_i+U_i+W_{ext}=K_f+U_f$, where friction's $W$ is negative and shows up as thermal energy.
+!key Energy methods skip the details of the path. Speed at a point depends only on the height difference (without friction), not on the shape of the track.
+!ex A 2 kg ball is dropped from 5 m ($g=10$): $mgh=\tfrac12mv^2$, so $v=\sqrt{2(10)(5)}=10$ m/s. A roller coaster starts from rest at 20 m. At the bottom $v=\sqrt{2(10)(20)}=20$ m/s. At 8 m height $v=\sqrt{2(10)(12)}=15.5$ m/s.
+!ex (AP style) A block slides from rest down a frictionless ramp of height 2 m, then across a rough floor with $\mu_k=0.4$ until it stops. Energy: $mgh-\mu_kmgd=0$, so $d=\frac{h}{\mu_k}=\frac{2}{0.4}=5$ m (the mass cancels).
+## Practice
+?A ball is thrown straight up at 12 m/s ($g=10$). What is its maximum height? || $h=\frac{12^2}{2(10)}=7.2$ m.
+?A 0.5 kg block is released from rest from a height of 1.8 m on a frictionless ramp ($g=10$). What is its speed at the bottom? || $v=\sqrt{2(10)(1.8)}=6$ m/s.
+?A skater with $K=400$ J at the bottom of a frictionless half-pipe rises until she stops. Her mass is 50 kg ($g=10$). How high does she rise? || $h=\frac{400}{50(10)}=0.8$ m.
+=== 4. Springs and Hooke's law
+## The spring force
+A spring pulls or pushes back with $F=kx$, where $x$ is the stretch or compression from its natural length and $k$ is the **spring constant** (N/m). A stiffer spring has larger $k$. The force always points toward the natural length.
+## Spring energy
+Stretching a spring stores $U_s=\tfrac12kx^2$. This is the area under the $F$-$x$ graph (a triangle of base $x$ and height $kx$). Doubling the stretch quadruples the stored energy.
+!ex A spring with $k=200$ N/m is stretched 0.1 m: $F=20$ N and $U_s=\tfrac12(200)(0.01)=1$ J. A 0.5 kg mass hangs at rest and stretches a spring 0.05 m: $kx=mg$, so $k=\frac{0.5(10)}{0.05}=100$ N/m.
+!ex (AP style) A 0.5 kg block slides from rest down a frictionless ramp of height 2 m onto a spring ($k=200$ N/m). At maximum compression all the energy is in the spring: $mgh=\tfrac12kx^2$, so $x=\sqrt{\frac{2(0.5)(10)(2)}{200}}=0.32$ m.
+## Practice
+?A spring with $k=50$ N/m is stretched 0.4 m. How much energy does it store? || $U=\tfrac12(50)(0.16)=4$ J.
+?A spring ($k=200$ N/m) compressed 0.1 m launches a 0.25 kg block on a frictionless surface. What is the launch speed? || $1=\tfrac12(0.25)v^2$, so $v=2.8$ m/s.
+?A force of 6 N stretches a spring 0.03 m. What is $k$? || $k=\frac{6}{0.03}=200$ N/m.
+=== 5. Power
+## How fast energy is transferred
+**Power** is the rate of doing work: $P=\frac{W}{t}$, measured in **watts** ($1\,\text{W}=1\,\text{J/s}$). For a force along the velocity, $P=Fv$.
+!ex A 60 kg student climbs stairs 3 m high in 6 s ($g=10$): $P=\frac{60(10)(3)}{6}=300$ W. A car engine delivers 20 kW at a steady 25 m/s: $F=\frac{P}{v}=\frac{20000}{25}=800$ N.
+!ex A 1500 W heater runs for 2 hours: energy $=1500(7200)=1.08\times10^7$ J ($=3$ kWh).
+## Practice
+?A 1000 W machine runs for 30 s. How much work does it do? || $W=1000(30)=30000$ J.
+?A motor lifts a 50 kg load 10 m in 20 s ($g=10$). What is its power? || $P=\frac{50(10)(10)}{20}=250$ W.
+?An engine provides a 600 N force on a car moving at 30 m/s. What is the power? || $P=600(30)=18000$ W.
+=== 6. AP-style energy problems
+## Graphs and area
+Work is the **area under an $F$-$x$ graph** (counting area below the axis as negative). A triangle's area is $\tfrac12 bh$.
+## Loops and limits
+At the top of a loop the track can only push toward the center, so the slowest possible speed is when the normal force is zero: $mg=\frac{mv^2}{r}$, giving $v=\sqrt{gr}$.
+!ex (AP style, graph) A 2 kg block starts from rest and a force of 10 N acts from 0 to 2 m, then decreases linearly to 0 at 6 m. Work $=10(2)+\tfrac12(4)(10)=40$ J, so $40=\tfrac12(2)v^2$ and $v=6.3$ m/s.
+!ex (AP style, loop) A frictionless track has a vertical loop of radius $R=2$ m. The least starting height for a block to stay on the track at the top: at the top $v^2=gR$, so $mgh=mg(2R)+\tfrac12mgR$ and $h=2.5R=5$ m.
+## Practice
+?A block starts at rest and slides down from height $h$ into a loop of radius 1.2 m. What is the minimum $h$ to complete the loop? || $h=2.5(1.2)=3$ m.
+?An $F$-$x$ graph is a triangle rising from 0 to 8 N over 0 to 3 m. How much work is done? || $W=\tfrac12(3)(8)=12$ J.
+?A 0.2 kg ball falls from rest 5 m and bounces back up to 3.2 m ($g=10$). How much mechanical energy is lost? || $\Delta E=0.2(10)(5-3.2)=3.6$ J.`,'P1:3':String.raw`=== 1. What is momentum?
+## Mass in motion
+**Momentum** is $p=mv$ in kg m/s. It is a **vector**: its direction is the direction of the velocity. A heavy slow truck and a light fast bullet can have similar momentum.
+## Momentum change
+$\Delta p=m(v_f-v_i)$ with signs. A ball that bounces back changes momentum by more than one that merely stops, because the velocity changes sign.
+!key Always pick a positive direction first. A leftward velocity is negative.
+!ex A 1000 kg car at 20 m/s has $p=20\,000$ kg m/s. A 0.5 kg ball moving at $+4$ m/s that rebounds at $-2$ m/s has $\Delta p=0.5(-2-4)=-3$ kg m/s.
+## Practice
+?A 2 kg cart moves at $-3$ m/s. What is its momentum? || $p=2(-3)=-6$ kg m/s.
+?A 0.1 kg ball hits a wall at 20 m/s and rebounds at 15 m/s. What is the size of its momentum change? || $\Delta p=0.1(15+20)=3.5$ kg m/s.
+=== 2. Impulse
+## Force over time
+The **impulse** of a force is $J=F\Delta t=\Delta p$ (N s). On an $F$-$t$ graph, impulse is the area under the curve. A longer contact time gives the same $\Delta p$ with a smaller force, which is why airbags and crumple zones protect you.
+!ex A 0.15 kg ball hits a bat at 40 m/s and leaves in the opposite direction at 40 m/s: $\Delta p=0.15(-40-40)=-12$ kg m/s. If contact lasts 5 ms, $F=\frac{12}{0.005}=2400$ N. A triangular $F$-$t$ graph with a 10 N peak over 0.4 s gives $J=\tfrac12(0.4)(10)=2$ N s.
+## Practice
+?A 10 N force acts for 3 s. What is the impulse? || $J=10(3)=30$ N s.
+?A 0.2 kg ball changes velocity from $+5$ m/s to $-3$ m/s. What is the size of the impulse? || $J=0.2(8)=1.6$ N s.
+?A 2 N s impulse acts on a 0.5 kg cart at rest. What is its final speed? || $v=\frac{2}{0.5}=4$ m/s.
+=== 3. Conservation of momentum
+## The big rule
+If no net **external** force acts on a system, the total momentum stays constant: $p_{before}=p_{after}$. Internal forces (the objects pushing on each other) cancel in pairs by Newton's third law.
+## How to use it
+Choose the system, choose a positive direction, write total $p$ before and after, solve.
+!ex A 2 kg cart at 3 m/s sticks to a 1 kg cart at rest: $2(3)=3v$, so $v=2$ m/s. A 60 kg skater at rest throws a 3 kg ball at 10 m/s: $0=3(10)+60v$, so $v=-0.5$ m/s (backward).
+!ex (AP style) Cart A (2 kg) moves at $+3$ m/s toward cart B (1 kg) moving at $-2$ m/s and they stick. $p=6-2=4$, so $v=\frac43=1.33$ m/s.
+## Practice
+?A 3 kg mass at 4 m/s sticks to a 1 kg mass at rest. What is the final speed? || $v=\frac{3(4)}{4}=3$ m/s.
+?A 50 kg person on ice at rest throws a 2 kg ball at 5 m/s. What is her recoil speed? || $v=\frac{2(5)}{50}=0.2$ m/s.
+=== 4. Types of collisions
+## Elastic and inelastic
+**Elastic**: momentum and kinetic energy are both conserved. **Inelastic**: momentum is conserved but kinetic energy is lost. **Perfectly inelastic**: the objects stick, losing the most kinetic energy.
+## Elastic in 1D
+For $m_2$ at rest: $v_1'=\frac{m_1-m_2}{m_1+m_2}v_1$ and $v_2'=\frac{2m_1}{m_1+m_2}v_1$. Equal masses swap velocities.
+!ex A 2 kg block at 3 m/s hits a 1 kg block at rest elastically: $v_1'=\frac13(3)=1$ m/s, $v_2'=\frac43(3)=4$ m/s. Check kinetic energy: before $9$ J, after $\tfrac12(2)(1)+\tfrac12(1)(16)=9$ J.
+!ex (AP style) A 0.5 kg cart at 4 m/s hits a 0.5 kg cart at rest. Afterward they move at 1 m/s and 3 m/s. Momentum: $2\to2$ conserved. Kinetic energy: $4\to2.5$ J, so it is inelastic.
+## Practice
+?A 3 kg mass at 4 m/s elastically hits a 3 kg mass at rest. What is the second mass's speed afterward? || Equal masses swap, so $v_2'=4$ m/s.
+?Two carts stick: 2 kg at 3 m/s and 1 kg at rest. How much kinetic energy is lost? || $K_i=9$ J, $K_f=\tfrac12(3)(4)=6$ J, lost $=3$ J.
+=== 5. Two dimensions and explosions
+## Components
+Momentum is conserved separately in $x$ and $y$. Add vector components, never speeds.
+!ex A 1 kg mass moving $+x$ at 3 m/s sticks to a 1 kg mass moving $+y$ at 4 m/s: $p_x=3$, $p_y=4$, so $v_x=1.5$, $v_y=2$ and the speed is $2.5$ m/s. A 6 kg object at rest explodes into a 2 kg piece at 9 m/s and a 4 kg piece: $0=2(9)-4v$, so $v=4.5$ m/s.
+!ex (AP style, ballistic pendulum) A 0.01 kg bullet at 400 m/s embeds in a 1.99 kg block hanging from strings. Collision: $0.01(400)=2v$, so $v=2$ m/s. Then energy: $\tfrac12v^2=gh$, so $h=0.2$ m ($g=10$).
+## Practice
+?A 2 kg object at rest explodes into 1 kg moving 6 m/s east and another 1 kg piece. What is the second piece's velocity (east positive)? || $0=1(6)+1v$, so $v=-6$ m/s.
+?In the ballistic pendulum above, what fraction of the kinetic energy is lost in the collision? || $K_i=800$ J, $K_f=4$ J, fraction lost $=0.995$.
+=== 6. Center of mass and AP problem solving
+## Center of mass
+$x_{cm}=\frac{\sum m_ix_i}{M}$. Internal forces cannot change the motion of the center of mass of an isolated system. Use it to track the whole system when parts push on each other.
+## Strategy
+Draw before and after pictures, choose a direction, write conservation of momentum, then ask: is it elastic (use energy as well)?
+!ex Masses 2 kg at $x=0$ and 3 kg at $x=5$ m: $x_{cm}=\frac{15}{5}=3$ m. (AP style) Two carts on a frictionless track are held by a compressed spring: 1 kg and 3 kg. They are released and the 1 kg cart moves at 6 m/s. Momentum: $0=1(6)+3v$, so $v=-2$ m/s. Energy released $=\tfrac12(1)(36)+\tfrac12(3)(4)=24$ J.
+## Practice
+?Masses 1 kg at $x=0$ and 2 kg at $x=6$ m. Where is the center of mass? || $x_{cm}=\frac{12}{3}=4$ m.
+?A 1 kg and a 3 kg cart are pushed apart by a spring and the 3 kg cart leaves at 2 m/s. What is the 1 kg cart's speed? || $v=\frac{3(2)}{1}=6$ m/s.`});const LABC={P1:['kin','proj','fbd','col','bal','truss','rot','osc','flu'],P2:['pv','efield','mag','ind','cir','opt','dsl','wav','pe'],CM:['kin','proj','fbd','col','bal','truss','rot','osc','orb'],CE:['efield','mag','ind','rc']};const LABU={'P1:0':'kin','P1:1':'fbd','P1:3':'col','P1:4':'bal','P1:5':'rot','CM:4':'rot','P1:6':'osc','P1:7':'flu','CM:0':'kin','CM:3':'col','CM:5':'orb','CE:3':'rc','CM:4':'truss','CM:6':'osc','P2:1':'efield','P2:6':'pe','P2:0':'pv','P2:5':'dsl','CE:5':'ind','P2:2':'cir','P2:4':'opt','P2:3':'mag','CE:0':'efield','CE:4':'mag'};const passed=a=>{const m=a.mc/a.mt;return a.ft?(m*.5+a.fs/a.ft*.5)>=.75:m>=.85};const nums=t=>(t.replace(/−/g,'-').replace(/\\times\s*10\^\{?\s*(-?\d+)\s*\}?/g,'e$1').replace(/[x×]\s*10\^?\{?\s*(-?\d+)\s*\}?/gi,'e$1').replace(/\\[a-zA-Z]+|[{}$]/g,' ').replace(/(\d),(\d{3})/g,'$1$2').match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/g)||[]).map(Number);
+function chk(u,raw){if(/since|because|compared|warms|falls|rises|drops|hoop|^\s*(No|Yes)\b/i.test(raw))return'';const un=nums(u);if(!un.length)return'';const cand=raw.split(/;|\.\s| and /).map(c=>c.split('=').pop()).map(c=>nums(c)[0]).filter(v=>v!==undefined);if(!cand.length)return'';return un.some(a=>cand.some(c=>Math.abs(a-c)<=Math.abs(c)*.02+1e-12))?'ok':'no'}
+function sbm(id){const a=$('#'+id);if(!a.value.trim())return;const k=id.slice(2),v=chk(a.value,decodeURIComponent(a.dataset.a||''));a.disabled=1;$('#pu'+k).innerHTML=E(a.value)+(v=='ok'?' <b style="color:var(--green)">✓ matches the final answer</b>':v=='no'?' <b style="color:#8b2020">✗ does not match the final answer (check signs, units and rounding)</b>':' <span class="meta">(no number to check: compare your reasoning with the explanation)</span>');$('#pr'+k).style.display='block'}function unitClick(i){if(S.u==i)S.ov=!S.ov;else{S.u=i;S.l=0;S.ov=0}R()}const LABTRY={kin:'Pick v on the y-axis and set a₀=2: the shaded area is Δx, the slope arrow is a.',fbd:'Tilt the incline and watch which arrows change; raise μₛ until the block stays put.',col:'Run e=1, then e=0, and compare kinetic energy before and after.',truss:'Change the load and see which members go into tension or compression.',pe:'Lower λ until electrons appear, then raise intensity: the current rises but K stays the same.',flu:'Raise block density past the fluid density and watch it sink; narrow the pipe and watch P₂ fall.',bal:'Move m₂ until the net torque is zero, then check it against the calculated balancing mass.',rot:'Raise the angle: all four speed up, but the finish order never changes.',osc:'Double the mass: the period grows by √2.',proj:'Launch at 45°, then 30°, with the same speed and compare ranges.',efield:'Move charges and watch the field arrows change.',mag:'Flip the charge sign and note which way it circles.',rc:'Compare charging and discharging: at t=τ the charge is 63% of full.',orb:'Launch at 1.0× for a circle, then 0.8× and 1.2× for ellipses.',ind:'Raise the frequency: ε grows with dΦ/dt.',cir:'Make R₂ small and watch the current split.',opt:'Move the object inside f to see a virtual image.',dsl:'Raise the wavelength and watch the fringes spread.',pv:'Switch processes and compare the shaded area (work).',wav:'Raise n and count the nodes.'};
+function labBtn(){const k=LABU[key()];return k&&MD[k]&&LABC[S.c].includes(k)?`<div class="row" style="margin:6px 0"><button class="btn" onclick="S.t='models';setM('${k}')">🧪 TRY IT: ${MD[k].n}</button><span class="meta">${LABTRY[k]||''}</span></div>`:''}
+function lessonsH(k){const raw=LES[k];if(!raw)return'';let qi=0;const ls=raw.includes('=== ')?raw.split('=== ').filter(Boolean).map(b=>{const i=b.indexOf('\n');return[b.slice(0,i),b.slice(i+1)]}):[['Overview',raw]],l=Math.min(S.l||0,ls.length-1),I=t=>E(t).replace(/\*(.+?)\*/g,'<i>$1</i>'),
+body=ls[l][1].split('\n').filter(x=>x.trim()).map(x=>x.startsWith('## ')?`<h3 style="margin:18px 0 6px;color:var(--navy);font-size:16px">${I(x.slice(3))}</h3>`:x.startsWith('!ex ')?`<div style="background:#f7f2e9;border:1px solid #e2d9ca;border-radius:9px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.65"><div class="meta" style="margin-bottom:4px">WORKED EXAMPLE</div>${I(x.slice(4))}</div>`:x.startsWith('!key ')?`<div style="border-left:4px solid var(--gold);background:#fbf3df;padding:8px 12px;margin:10px 0;font-size:14px;line-height:1.55"><b>Key idea.</b> ${I(x.slice(5))}</div>`:x[0]=='?'?`<div style="border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.55"><div><b>Try it:</b> ${I(x.slice(1).split('||')[0])}</div><div class="row" style="margin-top:6px"><input id="pa${l}_${qi++}" data-a="${encodeURIComponent(x.split('||')[1]||'')}" placeholder="Type your answer" style="flex:1;min-width:160px" onkeydown="if(event.key=='Enter')sbm(this.id)"><button class="btn" onclick="sbm(this.previousElementSibling.id)">SUBMIT</button></div><div id="pr${l}_${qi-1}" style="display:none;margin-top:8px;border-top:1px dashed var(--border);padding-top:8px"><div class="meta">YOUR ANSWER: <span id="pu${l}_${qi-1}"></span></div><div style="color:var(--green);margin-top:4px"><b>Correct answer and explanation.</b> ${I(x.split('||')[1]||'')}</div></div></div>`:`<p style="font-size:14px;line-height:1.65;margin:6px 0">${I(x)}</p>`).join('');
+return`<div class="card"><div class="meta">${ls.length>1?'LESSONS IN THIS UNIT':'LESSON'}</div><div class="row" style="margin:6px 0 10px">${ls.map((a,i)=>`<button class="tab" aria-selected="${i==l}" onclick="S.l=${i};R()">${i+1}. ${E(a[0])}</button>`).join('')}</div><h2>${E(ls[l][0])}</h2>${labBtn()}${body}<div class="row" style="margin-top:14px">${l>0?`<button class="btn" onclick="S.l=${l-1};R();scrollTo(0,0)">← PREVIOUS</button>`:''}${l<ls.length-1?`<button class="btn pri" onclick="S.l=${l+1};R()">NEXT LESSON →</button>`:`<button class="btn pri" onclick="S.t='tests';startT(S.u)">TAKE THE UNIT TEST →</button>`}</div></div>`}
 function lessonH(t){return t.split('\n').map(l=>l.startsWith('## ')?`<h3 style="margin-top:14px;color:var(--navy)">${E(l.slice(3))}</h3>`:`<p style="font-size:14px;line-height:1.6;margin:4px 0">${E(l).replace(/\*(.+?)\*/g,'<i>$1</i>')}</p>`).join('')}
 function learn(){const c=C[S.c],[t,pts]=c.u[S.u],k=key(),n=U().notes[k];
 return`<div class="grid" style="grid-template-columns:${S.sb?'48px':'260px'} 1fr"><div class="units"><button class="btn" onclick="S.sb=!S.sb;R()">${S.sb?'▶':'◀ COLLAPSE UNITS'}</button>${c.u.map((u,i)=>`<button class="unit" title="${E(u[0])}" aria-selected="${S.u==i}" onclick="unitClick(${i})">${S.sb?(i+1)+(pg(key(i)).lesson?'✓':''):(pg(key(i)).lesson?'✓ ':'')+'Unit '+(i+1)+': '+u[0]}</button>`).join('')}</div>
@@ -612,19 +1064,19 @@ function ar(x,x0,y0,dx,dy,col,l,hs=10){if(hs>6){let L=Math.hypot(dx,dy);if(L<1e-
 const X=x0+dx,Y=y0+dy,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,hl=hs*.95,hw=hs*.3,nx=-uy,ny=ux,bx=X-hl*ux,by=Y-hl*uy;x.strokeStyle=x.fillStyle=col;x.lineCap='butt';x.lineWidth=hs>6?1.7:1.1;x.beginPath();x.moveTo(x0,y0);x.lineTo(X-.8*hl*ux,Y-.8*hl*uy);x.stroke();
 x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X-.55*hl*ux+.6*hw*nx,Y-.55*hl*uy+.6*hw*ny,bx+hw*nx,by+hw*ny);x.lineTo(X-.8*hl*ux,Y-.8*hl*uy);x.lineTo(bx-hw*nx,by-hw*ny);x.quadraticCurveTo(X-.55*hl*ux-.6*hw*nx,Y-.55*hl*uy-.6*hw*ny,X,Y);x.fill();if(l)pill(x,l,X,Y,ux,uy,col)}
 const ST={d:0,v:0,t:0,run:0,lo:-3,hi:3,T:1,last:0},g0=9.8,f2=n=>n.toFixed(2),rs=()=>{ST.d=ST.v=ST.t=0;ST.run=0};
-function ph(d,v){const th=V.th*Math.PI/180,m=V.m,Mh=V.pu?V.M:0,W=m*g0,N=W*Math.cos(th),Wp=W*Math.sin(th),mx=V.mu*N,sp=V.sp?V.k*(V.x0+d):0,dr=V.F+Mh*g0-Wp-sp,Mt=m+Mh;let a,f;
-if(Math.abs(v)<1e-3){if(Math.abs(dr)<=mx){a=0;f=-dr}else{f=-Math.sign(dr)*mx;a=(dr+f)/Mt}}else{f=-Math.sign(v)*mx;a=(dr+f)/Mt}
-return{a,f,N,W,Wp,mx,sp,dr,Mt,Mh,T:Mh?Mh*(g0-a):0}}
+function ph(d,v){const th=V.th*Math.PI/180,m=V.m,Mh=V.pu?V.M:0,W=m*g0,N=W*Math.cos(th),Wp=W*Math.sin(th),mx=V.mu*N,mkN=Math.min(V.mk,V.mu)*N,sp=V.sp?V.k*(V.x0+d):0,dr=V.F+Mh*g0-Wp-sp,Mt=m+Mh;let a,f;
+if(Math.abs(v)<1e-3){if(Math.abs(dr)<=mx){a=0;f=-dr}else{f=-Math.sign(dr)*mkN;a=(dr+f)/Mt}}else{f=-Math.sign(v)*mkN;a=(dr+f)/Mt}
+return{a,f,N,W,Wp,mx,mk:mkN,sp,dr,Mt,Mh,T:Mh?Mh*(g0-a):0}}
 function stepF(dt){for(let i=0;i<8;i++){const h=dt/8,p=ph(ST.d,ST.v),vo=ST.v;ST.v+=p.a*h;if(vo*ST.v<0)ST.v=0;ST.d+=ST.v*h;if(ST.d<ST.lo||ST.d>ST.hi){ST.d=Math.max(ST.lo,Math.min(ST.hi,ST.d));ST.v=0}}}
 function calcF(q){const t=V.th,tn=Math.tan(t*Math.PI/180),tr=[tx`$-mg\sin\theta=-${fN(q.Wp)}$`];if(V.F)tr.push(tx`$F=+${fN(V.F)}$`);if(V.pu)tr.push(tx`$Mg=+${fN(q.Mh*g0)}$`);if(V.sp)tr.push(tx`$-kx=-(${V.k})(${V.x0})=${fN(-q.sp)}$`);
 const mv=Math.abs(q.dr)>q.mx,A=f2(Math.abs(q.dr)),Mx=f2(q.mx),dir=q.dr>0?'up':'down',
-L=[tx`1. $N=mg\cos\theta=(${V.m})(9.8)\cos ${t}^\circ=${fN(q.N)}$`,tx`2. $\mu N=(${V.mu})(${f2(q.N)})=${fN(q.mx)}$`,'3. Along the surface (up +): '+tr.join('  '),tx`4. $\sum F=${fN(q.dr)}$ before friction`];
+L=[tx`1. $N=mg\cos\theta=(${V.m})(9.8)\cos ${t}^\circ=${fN(q.N)}$`,tx`2. $\mu_sN=(${V.mu})(${f2(q.N)})=${fN(q.mx)}$, $\mu_kN=(${Math.min(V.mk,V.mu)})(${f2(q.N)})=${fN(q.mk)}$`,'3. Along the surface (up +): '+tr.join('  '),tx`4. $\sum F=${fN(q.dr)}$ before friction`];
 if(!V.F&&!V.pu&&!V.sp)L.push(tx`5. Shortcut: $\tan\theta=${f2(tn)}$ ${tn>V.mu?tx`$>\mu=${V.mu}$, so it slides`:tx`$\le\mu=${V.mu}$, so it stays`}`);
-L.push(mv?tx`6. $|\sum F|=${A}\,\text{N}>\mu N=${Mx}\,\text{N}$: friction cannot hold it, so the block SLIDES ${dir} the surface.`:tx`6. $|\sum F|=${A}\,\text{N}\le\mu N=${Mx}\,\text{N}$: static friction balances it, so the block STAYS PUT.`);
-L.push(mv?tx`7. $a=\frac{|\sum F|-\mu N}{${V.pu?'m+M':'m'}}=\frac{${A}-${Mx}}{${f2(q.Mt)}}=${f2(Math.abs(q.a))}\,\text{m/s}^2$`+(V.sp?' (changes as the spring stretches)':''):tx`7. $f_s=${fN(Math.abs(q.f))}$ ${q.f>0?'up':'down'} the surface, $a=0$`);
+L.push(mv?tx`6. $|\sum F|=${A}\,\text{N}>\mu_sN=${Mx}\,\text{N}$: friction cannot hold it, so the block SLIDES ${dir} the surface.`:tx`6. $|\sum F|=${A}\,\text{N}\le\mu_sN=${Mx}\,\text{N}$: static friction balances it, so the block STAYS PUT.`);
+L.push(mv?tx`7. $a=\frac{|\sum F|-\mu_kN}{${V.pu?'m+M':'m'}}=\frac{${A}-${f2(q.mk)}}{${f2(q.Mt)}}=${f2(Math.abs(q.a))}\,\text{m/s}^2$`+(V.sp?' (changes as the spring stretches)':''):tx`7. $f_s=${fN(Math.abs(q.f))}$ ${q.f>0?'up':'down'} the surface, $a=0$`);
 if(V.pu)L.push(mv?tx`8. $T=M(g-a)=${fN(q.T)}$`:tx`8. $T=Mg=${fN(q.T)}$`);return L.join('\n')}
 
-function fbd(x){const th=V.th*Math.PI/180,sn=Math.sin(th),cs=Math.cos(th),L=340,ox=60,tY=70,y0=tY+L*sn,pm=30,s=24+12*Math.sqrt(V.m),sM=24+12*Math.sqrt(V.M),sb0=150+(V.sp?V.x0*pm:0);
+function fbd(x){if(V.mk>V.mu){V.mk=V.mu;const e=document.querySelector('#vmk');if(e){e.textContent=V.mu;e.previousElementSibling.value=V.mu}}const th=V.th*Math.PI/180,sn=Math.sin(th),cs=Math.cos(th),L=340,ox=60,tY=70,y0=tY+L*sn,pm=30,s=24+12*Math.sqrt(V.m),sM=24+12*Math.sqrt(V.M),sb0=150+(V.sp?V.x0*pm:0);
 ST.lo=Math.max(-4,-(sb0-s/2-8)/pm);ST.hi=Math.min(4,(L-s/2-30-sb0)/pm);
 const p=ph(ST.d,ST.v),sb=sb0+ST.d*pm,n=[-sn,-cs],Pt=(a,o)=>[ox+a*cs+o*n[0],y0-a*sn+o*n[1]];
 x.fillStyle='#e8dfcd';x.strokeStyle='#d5cbb8';x.lineWidth=1;x.beginPath();x.moveTo(ox,y0);x.lineTo(ox+L*cs,tY);x.lineTo(ox+L*cs,440);x.lineTo(ox,440);x.closePath();x.fill();x.stroke();
@@ -633,11 +1085,11 @@ if(V.sp){const w=Pt(0,0),w2=Pt(0,44);x.strokeStyle='#1d1b18';x.lineWidth=5;x.beg
 const cx0=ox+L*cs+11*n[0],cy0=tY+11*n[1],hx=cx0+11,hy=cy0+45+ST.d*pm;
 if(V.pu){x.strokeStyle='#57524a';x.lineWidth=2;x.beginPath();x.moveTo(...Pt(sb+s/2,22));x.lineTo(ox+L*cs+22*n[0],tY+22*n[1]);x.arc(cx0,cy0,11,Math.atan2(n[1],n[0]),0,false);x.lineTo(hx,hy);x.stroke();
 x.fillStyle='#fcfbf7';x.strokeStyle='#102b50';x.lineWidth=3;x.beginPath();x.arc(cx0,cy0,11,0,7);x.fill();x.stroke();x.fillStyle='#102b50';x.fillRect(hx-sM/2,hy,sM,sM);x.fillStyle='#fff';x.font='11px ui-monospace,monospace';x.textAlign='center';x.fillText(V.M+' kg',hx,hy+sM/2+4)}
-x.save();x.translate(...Pt(sb,0));x.rotate(-th);x.fillStyle='#1d1b18';x.fillRect(-s/2,-s,s,s);x.fillStyle='#fff';x.font='11px ui-monospace,monospace';x.textAlign='center';x.fillText(V.m+' kg',0,-s/2+4);x.restore();x.textAlign='left';
+x.save();x.translate(...Pt(sb,0));x.rotate(-th);x.fillStyle='#fff';x.strokeStyle='#1d1b18';x.lineWidth=2;x.fillRect(-s/2,-s,s,s);x.strokeRect(-s/2,-s,s,s);x.fillStyle='#1d1b18';x.font='11px ui-monospace,monospace';x.textAlign='center';x.fillText(V.m+' kg',0,-s/2+4);x.restore();x.textAlign='left';
 const C=Pt(sb,s/2),sc=100/Math.max(p.W,p.N,V.F,Math.abs(p.f),p.T,Math.abs(p.sp),1),u=[cs,-sn];
 ar(x,C[0],C[1],0,p.W*sc,'#8b2020','mg');ar(x,C[0],C[1],n[0]*p.N*sc,n[1]*p.N*sc,'#25845a','N');
 const al=[[p.f,'#b58a22','f']];if(V.F>0)al.push([V.F,'#1f6fb5','F']);if(V.pu)al.push([p.T,'#0f7c8a','T']);if(V.sp)al.push([-p.sp,'#7a3fa0','kx']);
-al.forEach(([f,c,l],i)=>{const o=(i-(al.length-1)/2)*9;ar(x,C[0]+o*n[0],C[1]+o*n[1],u[0]*f*sc,u[1]*f*sc,c,l)});
+al.forEach(([f,c,l])=>ar(x,C[0],C[1],u[0]*f*sc,u[1]*f*sc,c,l));x.fillStyle='#1d1b18';x.beginPath();x.arc(C[0],C[1],3,0,7);x.fill();
 if(V.pu){ar(x,hx-12,hy+sM/2,0,-p.T*sc,'#0f7c8a','T');ar(x,hx+12,hy+sM/2,0,p.Mh*g0*sc,'#8b2020','Mg')}
 lg(x,[['mg',f2(p.W)+' N','#8b2020'],['N',f2(p.N)+' N','#25845a']].concat(al.map(([f,c,l])=>[l,f2(Math.abs(f))+' N',c])),528,12);
 const q=ph(0,0);return[`d=${f2(ST.d)} m · v=${f2(ST.v)} m/s · a=${f2(p.a)} m/s² (up +) · friction=${f2(Math.abs(p.f))} N · ${Math.abs(p.a)>1e-6||Math.abs(ST.v)>1e-3?'MOVING':'AT REST'} · press PLAY`,calcF(q)]}
@@ -693,17 +1145,21 @@ const fr=[];T.n.forEach((p,i)=>{f[2*i+1]-=p.P?V.P:0;if(p.s!='p'){fr.push(2*i);if
 T.n.forEach((p,i)=>{if(!p.s)fr.splice(0,0)});const fd=[];T.n.forEach((p,i)=>{if(p.s!='p')fd.push(2*i);if(!p.s)fd.push(2*i+1)});
 const sol=gs(fd.map(r=>fd.map(c=>K[r][c])),fd.map(r=>f[r]));if(!sol)return null;const u=Array(2*n).fill(0);fd.forEach((d,k)=>u[d]=sol[k]);return{u,sc:30/Math.max(1e-12,...u.map(Math.abs))}}
 function kin(x){const c=S.c[0]=='C',j=c?V.j:0,T=6,t=Math.min(ST.t,T),a0=V.a,v0=V.v0,Af=s=>a0+j*s,Vf=s=>v0+a0*s+j*s*s/2,Xf=s=>v0*s+a0*s*s/2+j*s**3/6,ss=[...Array(61)].map((_,i)=>i/10),vm=Math.max(2,...ss.map(s=>Math.abs(Vf(s)))),xm=Math.max(1,...ss.map(s=>Math.abs(Xf(s)))),px=s=>60+s*100,py=v=>170-v/vm*110;ST.T=T;
-const am=Math.max(1,...ss.map(q=>Math.abs(Af(q)))),GG=[['gx','x',Xf,xm,'#1f6fb5'],['gv','v',Vf,vm,'#102b50'],['ga','a',Af,am,'#8b2020']].filter(g=>V[g[0]]),py2=(fn,mx,q)=>170-fn(q)/mx*110;
-if(V.gv){x.fillStyle='#25845a33';x.beginPath();x.moveTo(px(0),170);ss.filter(q=>q<t).concat(t).forEach(q=>x.lineTo(px(q),py(Vf(q))));x.lineTo(px(t),170);x.fill()}
-ar(x,60,170,605,0,'#1d1b18','t',8);ar(x,60,300,0,-265,'#1d1b18','',8);
-GG.forEach(([k,nm,fn,mx,col])=>{x.strokeStyle=col;x.lineWidth=2;x.beginPath();ss.forEach((q,i)=>x[i?'lineTo':'moveTo'](px(q),py2(fn,mx,q)));x.stroke();x.fillStyle='#d99a18';x.beginPath();x.arc(px(t),py2(fn,mx,t),5,0,7);x.fill();pill(x,nm+' (max '+f2(mx)+')',px(6)-4,py2(fn,mx,6),-1,0,col)});
-if(V.gv){const bx=px(t),by=py(Vf(t)),m=Af(t)*110/vm/100,N=Math.hypot(1,m);ar(x,bx,by,50/N,-m*50/N,'#8b2020','a',8)}
-if(!GG.length)pill(x,'Pick a variable to graph',360,100,0,0,'#766f64');
+const FN={x:Xf,v:Vf,a:Af},NM={t:'t (s)',x:'x (m)',v:'v (m/s)',a:'a (m/s²)'},CL={x:'#1f6fb5',v:'#102b50',a:'#8b2020'},ax=V.ax||'t',ay=V.ay||'v',ex=ax=='t'?(q=>q):FN[ax],ys=ay=='all'?['x','v','a']:[ay],X0=ss.map(ex),xl=Math.min(...X0,0),xh=Math.max(...X0,1e-6),px2=u=>70+(u-xl)/((xh-xl)||1)*580;
+const tk=(lo,hi,vert)=>{x.font='12px KaTeX_Main,serif';x.fillStyle='#57524a';x.strokeStyle='#1d1b18';x.lineWidth=1;for(let i=0;i<=5;i++){const u=lo+(hi-lo)*i/5,lb=(+u.toFixed(1)).toString();if(vert){const yy=300-i*50;x.beginPath();x.moveTo(66,yy);x.lineTo(74,yy);x.stroke();x.textAlign='right';x.fillText(lb,62,yy+4)}else{const xx=70+i*116;x.beginPath();x.moveTo(xx,300);x.lineTo(xx,306);x.stroke();x.textAlign='center';x.fillText(lb,xx,320)}}x.textAlign='left'};
+ar(x,70,300,590,0,'#1d1b18','',8);ar(x,70,300,0,-262,'#1d1b18','',8);tk(xl,xh,0);pill(x,NM[ax],650,288,0,-1,'#1d1b18');
+ys.forEach(k=>{const F=FN[k],Y0=ss.map(F),lo=Math.min(...Y0,0),hi=Math.max(...Y0,1e-6),py3=u=>300-(u-lo)/((hi-lo)||1)*250,one=ys.length==1,pth=lim=>{x.beginPath();let st=1;ss.forEach(q=>{if(q<=lim){x[st?'moveTo':'lineTo'](px2(ex(q)),py3(F(q)));st=0}});x.stroke()};
+if(one){x.strokeStyle='#d5cbb8';x.lineWidth=1;x.setLineDash([3,4]);x.beginPath();x.moveTo(70,py3(0));x.lineTo(650,py3(0));x.stroke();x.setLineDash([]);tk(lo,hi,1);pill(x,NM[k],76,42,1,0,CL[k])}
+if(one&&ax=='t'&&k=='v'){x.fillStyle='#25845a33';x.beginPath();x.moveTo(px2(0),py3(0));ss.filter(q=>q<t).concat(t).forEach(q=>x.lineTo(px2(q),py3(Vf(q))));x.lineTo(px2(t),py3(0));x.fill()}
+x.strokeStyle=CL[k];x.lineWidth=2;x.globalAlpha=.3;pth(6);x.globalAlpha=1;pth(t);const bx=px2(ex(t)),by=py3(F(t));x.fillStyle='#d99a18';x.beginPath();x.arc(bx,by,5,0,7);x.fill();
+if(one&&ax=='t'){const D={x:Vf,v:Af,a:()=>j}[k](t),m=D*(250/((hi-lo)||1))/(580/((xh-xl)||1)),N=Math.hypot(1,m);ar(x,bx,by,45/N,-m*45/N,'#8b2020',{x:'v',v:'a',a:'j'}[k],8)}
+if(!one)pill(x,k+' (scaled, max '+f2(Math.max(Math.abs(lo),Math.abs(hi)))+')',px2(ex(6)),py3(F(6)),-1,0,CL[k])});
+if(ys.length>1)pill(x,'each curve scaled to its own range',76,42,1,0,'#766f64');
 const cx=360+Xf(t)/xm*270;x.strokeStyle='#1d1b18';x.lineWidth=1.5;x.beginPath();x.moveTo(60,412);x.lineTo(660,412);x.stroke();x.fillStyle='#fff';x.fillRect(cx-20,388,40,24);x.strokeRect(cx-20,388,40,24);
 ar(x,cx,370,Vf(t)*8,0,'#25845a','v_x');ar(x,cx,430,Af(t)*14,0,'#8b2020','a_x');
 return[`t=${f2(t)} s · x=${f2(Xf(t))} m · v=${f2(Vf(t))} m/s · a=${f2(Af(t))} m/s²`,(c?[tx`$a(t)=a_0+jt=${a0}+${j}t$`,tx`$v=v_0+\int_0^t a\,dt=v_0+a_0t+\tfrac12jt^2$`,tx`$x=\int_0^t v\,dt=v_0t+\tfrac12a_0t^2+\tfrac16jt^3$`,tx`At $t=${f2(t)}$: $a=${f2(Af(t))}$, $v=${f2(Vf(t))}$, $x=${f2(Xf(t))}$`,'Slope of $v$-$t$ is $a(t)$ (it changes when $j\\ne0$); shaded area is $\\int v\\,dt=\\Delta x$.']:[tx`$v=v_0+at=${v0}+${a0}t$`,tx`$\Delta x=v_0t+\tfrac12at^2$`,tx`At $t=${f2(t)}\,\text{s}$: $v=${f2(Vf(t))}\,\text{m/s}$, $\Delta x=${f2(Xf(t))}\,\text{m}$`,tx`$v^2=v_0^2+2a\Delta x$: ${f2(Vf(t)**2)} = ${f2(v0*v0+2*a0*Xf(t))}`,'Slope of $v$-$t$ is $a$ (constant); shaded area is $\\Delta x$.']).join('\n')]}
-function col(x){const{m1,m2,v1,v2,e}=V,M=m1+m2,u1=((m1-e*m2)*v1+(1+e)*m2*v2)/M,u2=((m2-e*m1)*v2+(1+e)*m1*v1)/M,w=m=>14+6*Math.sqrt(m),row=(y,a,b,q)=>{x.strokeStyle='#1d1b18';x.lineWidth=1.5;x.beginPath();x.moveTo(30,y);x.lineTo(670,y);x.stroke();[[220,m1,a,'#102b50','1'],[480,m2,b,'#b58a22','2']].forEach(([cx,m,v,c,i])=>{x.fillStyle='#fff';x.strokeStyle=c;x.lineWidth=2;x.fillRect(cx-w(m),y-2*w(m),2*w(m),2*w(m));x.strokeRect(cx-w(m),y-2*w(m),2*w(m),2*w(m));x.fillStyle=c;x.font='14px KaTeX_Main,serif';x.textAlign='center';x.fillText(m+' kg',cx,y-w(m)+5);if(Math.abs(v)>.05)ar(x,cx,y-2*w(m)-22,v*10,0,c,'v_'+i+q)});x.textAlign='left';x.fillStyle='#766f64';x.fillText(q?'after':'before',30,y-150)};
-row(190,v1,v2,'');row(400,u1,u2,'′');const p0=m1*v1+m2*v2,pf=m1*u1+m2*u2,k0=(m1*v1*v1+m2*v2*v2)/2,kf=(m1*u1*u1+m2*u2*u2)/2;
+function col(x){const{m1,m2,v1,v2,e}=V,M=m1+m2,u1=((m1-e*m2)*v1+(1+e)*m2*v2)/M,u2=((m2-e*m1)*v2+(1+e)*m1*v1)/M,w=m=>14+6*Math.sqrt(m),row=(y,a,b,q,p1=220,p2=480,lb)=>{x.strokeStyle='#1d1b18';x.lineWidth=1.5;x.beginPath();x.moveTo(30,y);x.lineTo(670,y);x.stroke();[[p1,m1,a,'#102b50','1'],[p2,m2,b,'#b58a22','2']].forEach(([cx,m,v,c,i])=>{x.fillStyle='#fff';x.strokeStyle=c;x.lineWidth=2;x.fillRect(cx-w(m),y-2*w(m),2*w(m),2*w(m));x.strokeRect(cx-w(m),y-2*w(m),2*w(m),2*w(m));x.fillStyle=c;x.font='14px KaTeX_Main,serif';x.textAlign='center';x.fillText(m+' kg',cx,y-w(m)+5);if(Math.abs(v)>.05)ar(x,cx,y-2*w(m)-22,v*10,0,c,'v_'+i+q)});x.textAlign='left';x.fillStyle='#766f64';x.fillText(lb||(q?'after':'before'),30,y+20)};
+const t=ST.t,tc=v1>v2?(380-w(m1)-w(m2))/((v1-v2)*25):1e9,P=(x0,v,u)=>t<tc?x0+v*25*t:x0+v*25*tc+u*25*(t-tc);ST.T=10;row(100,v1,v2,'');row(225,u1,u2,'′');row(410,t<tc?v1:u1,t<tc?v2:u2,'',P(160,v1,u1),P(540,v2,u2),'live (press PLAY)');const p0=m1*v1+m2*v2,pf=m1*u1+m2*u2,k0=(m1*v1*v1+m2*v2*v2)/2,kf=(m1*u1*u1+m2*u2*u2)/2;
 return[`e=${V.e} (${e==1?'elastic':e==0?'perfectly inelastic':'inelastic'}) · p: ${f2(p0)} → ${f2(pf)} · K: ${f2(k0)} → ${f2(kf)}`,[tx`$p_i=m_1v_1+m_2v_2=${f2(p0)}\,\text{kg m/s}=p_f$`,tx`$v_1'=${f2(u1)}\,\text{m/s}$, $v_2'=${f2(u2)}\,\text{m/s}$`,tx`$K_i=${f2(k0)}\,\text{J}$, $K_f=${f2(kf)}\,\text{J}$, lost $=${f2(k0-kf)}\,\text{J}$`,tx`Impulse on 2: $J=m_2(v_2'-v_2)=${f2(m2*(u2-v2))}\,\text{N s}$`,tx`$e=-\frac{v_1'-v_2'}{v_1-v_2}$ sets how much $K$ survives (1 keeps all).`].join('\n')]}
 function osc(x){const c=S.c[0]=='C',{m,k,A}=V,bb=c?V.b:0,w0=Math.sqrt(k/m),g=bb/(2*m),wd=Math.sqrt(Math.max(1e-6,w0*w0-g*g)),T=20,t=Math.min(ST.t,T),en=s=>A*Math.exp(-g*s),X=s=>en(s)*Math.cos(wd*s),Vv=s=>-en(s)*(g*Math.cos(wd*s)+wd*Math.sin(wd*s)),cx=330+X(t)*60,y=110;ST.T=T;
 x.fillStyle='#1d1b18';x.fillRect(52,y-40,8,80);x.strokeStyle='#57524a';x.lineWidth=1.8;x.beginPath();x.moveTo(60,y);for(let i=1;i<14;i++)x.lineTo(60+(cx-24-60)*i/14,y+(i%2?9:-9));x.lineTo(cx-24,y);x.stroke();
@@ -712,6 +1168,110 @@ ar(x,cx,y+58,Vv(t)*30,0,'#25845a','v');ar(x,cx,y-48,-k*X(t)*1.2,0,'#8b2020','F_s
 ar(x,60,320,610,0,'#1d1b18','t',8);ar(x,60,400,0,-170,'#1d1b18','x',8);x.strokeStyle='#102b50';x.lineWidth=2;x.beginPath();for(let i=0;i<=400;i++){const s=i*T/400;x[i?'lineTo':'moveTo'](60+s*30,320-X(s)*55)}x.stroke();x.fillStyle='#d99a18';x.beginPath();x.arc(60+t*30,320-X(t)*55,5,0,7);x.fill();
 const Ko=m*Vv(t)**2/2,Uo=k*X(t)**2/2;
 return[`t=${f2(t)} s · x=${f2(X(t))} m · v=${f2(Vv(t))} m/s · K=${f2(Ko)} J · U=${f2(Uo)} J`,(c?[tx`$m\ddot x+b\dot x+kx=0$ with $b=${bb}$`,tx`$x=Ae^{-bt/2m}\cos(\omega't)$, $\omega'=\sqrt{\frac km-\left(\frac b{2m}\right)^2}=${f2(wd)}\,\text{rad/s}$`,tx`Undamped: $\omega=\sqrt{k/m}=${f2(w0)}\,\text{rad/s}$, $T=${f2(2*Math.PI/w0)}\,\text{s}$`,tx`$E=K+U=${f2(Ko+Uo)}\,\text{J}$ decays as $e^{-bt/m}$`]:[tx`$T=2\pi\sqrt{\frac mk}=${f2(2*Math.PI/w0)}\,\text{s}$, $f=${f2(w0/2/Math.PI)}\,\text{Hz}$`,tx`$\omega=\sqrt{\frac km}=${f2(w0)}\,\text{rad/s}$`,tx`$x=A\cos\omega t$, $v_{max}=A\omega=${f2(A*w0)}\,\text{m/s}$`,tx`$E=\tfrac12kA^2=${f2(k*A*A/2)}\,\text{J}=K+U=${f2(Ko+Uo)}\,\text{J}$`]).join('\n')]}
+function rc(x){const rl=V.rl,dis=V.dis,R=V.R*(V.rl?1:1e3),Cc=V.Cc*1e-6,L=V.L,Vb=V.Vb,tau=rl?L/R:R*Cc,T=6,u=Math.min(ST.t,T)/T*5,s=u*tau,p1=w=>dis?Math.exp(-w):1-Math.exp(-w),p2=w=>Math.exp(-w),px=w=>70+w*120,py=y=>300-y*220;ST.T=T;
+x.strokeStyle='#d5cbb8';x.lineWidth=1;x.font='13px KaTeX_Main,serif';x.fillStyle='#766f64';for(let i=1;i<=5;i++){x.beginPath();x.moveTo(px(i),300);x.lineTo(px(i),70);x.stroke();x.fillText(i+'τ',px(i)-8,318)}
+ar(x,70,300,610,0,'#1d1b18','t',8);ar(x,70,300,0,-250,'#1d1b18','',8);
+[[p1,'#102b50',rl?'I_L':'q'],[p2,'#8b2020',rl?'V_L':'I']].forEach(([fn,c,nm])=>{x.strokeStyle=c;x.lineWidth=2.2;x.beginPath();for(let i=0;i<=300;i++){const w=i/60;x[i?'lineTo':'moveTo'](px(w),py(fn(w)))}x.stroke();x.fillStyle='#d99a18';x.beginPath();x.arc(px(u),py(fn(u)),5,0,7);x.fill();pill(x,nm,px(5),py(fn(5)),1,0,c)});
+const q=Cc*Vb*p1(u),I=Vb/R*(rl?p1(u):p2(u)),VL=Vb*p2(u),U=rl?L*I*I/2:q*q/Cc/2;
+const calc=rl?[tx`${dis?'$-IR-L\\frac{dI}{dt}=0$ (source removed)':'$V-IR-L\\frac{dI}{dt}=0$'}`,tx`$\tau=\frac LR=${f2(tau)}\,\text{s}$, $I=\frac VR${dis?'e^{-t/\\tau}':'\\left(1-e^{-t/\\tau}\\right)'}$`,tx`At $t=${f2(s)}\,\text{s}$: $I=${f2(I*1000)}\,\text{mA}$, $V_L=L\frac{dI}{dt}=${f2(VL)}\,\text{V}$`,tx`$U=\tfrac12LI^2=${(U*1000).toFixed(3)}\,\text{mJ}$`]:[tx`${dis?'$R\\frac{dq}{dt}+\\frac qC=0$':'$R\\frac{dq}{dt}+\\frac qC=V$'}`,tx`$\tau=RC=${f2(tau)}\,\text{s}$, $q=${dis?'Q_0e^{-t/\\tau}':'CV\\left(1-e^{-t/\\tau}\\right)'}$, $I=\frac{dq}{dt}$`,tx`At $t=${f2(s)}\,\text{s}$: $q=${f2(q*1e6)}\,\mu\text{C}$, $I=${f2(I*1000)}\,\text{mA}$`,tx`$U=\frac{q^2}{2C}=${(U*1000).toFixed(3)}\,\text{mJ}$; energy delivered by the battery while charging $=CV^2$`];
+return[`${dis?'Decay':'Growth'} · t=${f2(s)} s (${f2(u)}τ) · τ=${f2(tau)} s`,calc.join('\n')]}
+function orb(x){const k=V.k,T=20,sim=Math.min(ST.t,T)*1.5,dt=.005;ST.T=T;let X=1,Y=0,vx=0,vy=k,t=0,n=0;const P=[[0,1,0]],F=()=>{const r=Math.hypot(X,Y);return[-X/r**3,-Y/r**3]};
+while(t<sim){let[ax,ay]=F();vx+=ax*dt/2;vy+=ay*dt/2;X+=vx*dt;Y+=vy*dt;[ax,ay]=F();vx+=ax*dt/2;vy+=ay*dt/2;t+=dt;if(n++%10==0)P.push([t,X,Y])}
+const eps=k*k/2-1,e=Math.abs(k*k-1),a=eps<0?-1/(2*eps):1e9,rmax=eps<0?a*(1+e):3.5,sc=140/Math.min(Math.max(rmax,1),3.2),cx=330,cy=230,sx=u=>cx+u*sc,sy=u=>cy-u*sc,sg=k>1?1:-1;
+if(eps<0){x.setLineDash([4,5]);x.strokeStyle='#bdb3a0';x.lineWidth=1;x.beginPath();for(let i=0;i<=200;i++){const th=i/200*6.2832,r=k*k/(1+sg*e*Math.cos(th));x[i?'lineTo':'moveTo'](sx(r*Math.cos(th)),sy(r*Math.sin(th)))}x.stroke();x.setLineDash([])}
+x.fillStyle='#25845a33';x.beginPath();x.moveTo(sx(0),sy(0));P.filter(q=>q[0]>sim-1.2).forEach(q=>x.lineTo(sx(q[1]),sy(q[2])));x.lineTo(sx(X),sy(Y));x.closePath();x.fill();
+x.strokeStyle='#102b50';x.lineWidth=2;x.beginPath();P.forEach((q,i)=>x[i?'lineTo':'moveTo'](sx(q[1]),sy(q[2])));x.stroke();
+x.fillStyle='#d99a18';x.beginPath();x.arc(sx(0),sy(0),9,0,7);x.fill();x.fillStyle='#1d1b18';x.beginPath();x.arc(sx(X),sy(Y),5,0,7);x.fill();
+const[gx,gy]=F();ar(x,sx(X),sy(Y),vx*45,-vy*45,'#25845a','v');ar(x,sx(X),sy(Y),gx*45,-gy*45,'#8b2020','F_g');
+const r=Math.hypot(X,Y),v=Math.hypot(vx,vy),kind=eps<-1e-6?'bound ellipse':Math.abs(eps)<=1e-6?'parabola':'hyperbola (escapes)';
+return[`t=${f2(sim)} · r=${f2(r)} · v=${f2(v)} · ${kind} · e=${f2(e)}`,[tx`Units: $GM=1$, launch radius $=1$, $v_c=1$. $\ddot{\vec r}=-\frac{GM}{r^2}\hat r$ integrated numerically.`,tx`$L=mr^2\dot\theta$ is constant, so $\frac{dA}{dt}=\frac L{2m}=${f2(k/2)}$ (equal areas: shaded sector).`,tx`$E/m=\tfrac12v^2-\frac{GM}{r}=${f2(v*v/2-1/r)}$ (constant) $\Rightarrow$ ${eps<0?`$a=-\frac{GM}{2E/m}=${f2(a)}$, $T=2\pi a^{3/2}=${f2(6.2832*a**1.5)}$`:'$E\\ge0$: the orbit is open.'}`,tx`$v_{esc}=\sqrt2\,v_c$: ${f2(Math.SQRT2)} here; launching above this escapes.`].join('\n')]}
+function cir(x){const{Vb,R1,R2,R3}=V,Rp=R2*R3/(R2+R3),Rt=R1+Rp,I=Vb/Rt,Vp=I*Rp,I2=Vp/R2,I3=Vp/R3,ln=p=>{x.beginPath();p.forEach((q,i)=>x[i?'lineTo':'moveTo'](q[0],q[1]));x.stroke()},zz=(a,b,c,d)=>{const n=8,dx=(c-a)/n,dy=(d-b)/n,L=Math.hypot(dx,dy)||1,u=-dy/L*9,w=dx/L*9,p=[[a,b]];for(let i=1;i<n;i++)p.push([a+dx*i+(i%2?u:-u),b+dy*i+(i%2?w:-w)]);p.push([c,d]);ln(p)};
+x.strokeStyle='#1d1b18';x.lineWidth=2;ln([[100,100],[200,100]]);zz(200,100,300,100);ln([[300,100],[600,100],[600,190]]);zz(600,190,600,270);ln([[600,270],[600,360],[100,360],[100,215]]);ln([[450,100],[450,190]]);zz(450,190,450,270);ln([[450,270],[450,360]]);ln([[100,100],[100,200]]);x.lineWidth=3.5;ln([[82,200],[118,200]]);x.lineWidth=2;ln([[91,215],[109,215]]);
+pill(x,'V',100,208,-1,0,'#1d1b18');pill(x,'R_1',250,100,0,-1,'#1d1b18');pill(x,'R_2',450,230,1,0,'#1d1b18');pill(x,'R_3',600,230,1,0,'#1d1b18');
+ar(x,340,80,60,0,'#8b2020','I');ar(x,420,120,0,60*I2/I,'#25845a','I_2');ar(x,570,120,0,60*I3/I,'#25845a','I_3');
+return[`R_eq=${f2(Rt)} Ω · I=${f2(I)} A · I₂=${f2(I2)} A · I₃=${f2(I3)} A`,[tx`$R_{23}=\frac{R_2R_3}{R_2+R_3}=${f2(Rp)}\,\Omega$, $R_{eq}=R_1+R_{23}=${f2(Rt)}\,\Omega$`,tx`$I=\frac{V}{R_{eq}}=${f2(I)}\,\text{A}$ (through $R_1$ and the battery)`,tx`$V_{23}=IR_{23}=${f2(Vp)}\,\text{V}$, so $I_2=\frac{V_{23}}{R_2}=${f2(I2)}\,\text{A}$, $I_3=${f2(I3)}\,\text{A}$`,tx`Junction rule: $I=I_2+I_3$: ${f2(I)} = ${f2(I2+I3)}$. Loop rule: $V-IR_1-V_{23}=${f2(Vb-I*R1-Vp)}$`,tx`$P_{battery}=IV=${f2(I*Vb)}\,\text{W}=I^2R_1+\frac{V_{23}^2}{R_2}+\frac{V_{23}^2}{R_3}=${f2(I*I*R1+Vp*Vp/R2+Vp*Vp/R3)}\,\text{W}$`].join('\n')]}
+function opt(x){const k=6,cx=350,cy=230,fv=V.div?-V.f:V.f,s=V.s,h=V.h,d=Math.abs(1/fv-1/s)<1e-4?1e-4:1/fv-1/s,si=1/d,M=-si/s,hi=M*h,ty=cy-h*k,iy=cy-hi*k,ox=cx-s*k,ix=cx+si*k,F=Math.abs(V.f)*k,L=(a,b,c,e)=>{x.beginPath();x.moveTo(a,b);x.lineTo(c,e);x.stroke()};
+x.strokeStyle='#1d1b18';x.lineWidth=1.2;L(20,cy,680,cy);ar(x,cx,cy,0,-115,'#1f6fb5','',V.div?5:10);ar(x,cx,cy,0,115,'#1f6fb5','',V.div?5:10);
+[-1,1].forEach(q=>{x.fillStyle='#1d1b18';x.beginPath();x.arc(cx+q*F,cy,3,0,7);x.fill();pill(x,'F',cx+q*F,cy,0,1,'#1d1b18')});
+x.strokeStyle='#d99a18';x.lineWidth=1.5;const m=(ty-iy)/(cx-ix),m2=(cy-ty)/(cx-ox);L(ox,ty,cx,ty);L(cx,ty,680,ty+m*(680-cx));L(ox,ty,680,ty+m2*(680-ox));
+if(si<0){x.setLineDash([5,4]);L(cx,ty,ix,iy);L(cx,cy,ix,iy);x.setLineDash([])}
+ar(x,ox,cy,0,-h*k,'#102b50','',9);pill(x,'O',ox,ty,0,-1,'#102b50');if(si<0)x.setLineDash([5,4]);ar(x,ix,cy,0,-hi*k,'#8b2020','',9);x.setLineDash([]);pill(x,'I',ix,iy,0,hi>0?-1:1,'#8b2020');
+return[`s'=${f2(si)} cm · M=${f2(M)} · ${si>0?'real':'virtual'}, ${M<0?'inverted':'upright'}, ${Math.abs(M)>1?'enlarged':'reduced'}`,[tx`$\frac1f=\frac1s+\frac1{s'}$ with $f=${f2(fv)}\,\text{cm}$ ($f<0$ for diverging), $s=${s}\,\text{cm}$`,tx`$s'=${f2(si)}\,\text{cm}$ (${si>0?'positive: real image':'negative: virtual image, same side as object'})`,tx`$M=-\frac{s'}{s}=${f2(M)}$, $h'=Mh=${f2(hi)}\,\text{cm}$`,'Gold rays: one parallel to the axis (bends through/away from $F$), one through the lens center (undeviated).'].join('\n')]}
+function ind(x){const c=S.c[0]=='C',{B0,f:fr,A,N,R}=V,w=6.2832*fr,T=4,t=Math.min(ST.t,T),Ar=A*1e-4,Bf=u=>B0*Math.sin(w*u),Ph=u=>Bf(u)*Ar,Em=u=>-N*Ar*B0*w*Math.cos(w*u),px=u=>260+u*100,me=N*Ar*B0*w,mp=B0*Ar,e=Em(t),dB=Math.cos(w*t),B=Bf(t);ST.T=T;
+x.fillStyle='#1d1b18';for(let i=0;i<5;i++)for(let j=0;j<4;j++){const sz=Math.abs(B)/B0*18;if(sz>2){x.font=sz+'px serif';x.textAlign='center';x.fillText(B>0?'×':'•',40+i*40,115+j*45)}}x.textAlign='left';
+x.strokeStyle='#1d1b18';x.lineWidth=2.5;x.strokeRect(60,120,140,140);const a=Math.abs(e)/me*34,q=dB>0?1:-1;if(a>3){ar(x,130,120,-q*a,0,'#8b2020','');ar(x,200,190,0,-q*a,'#8b2020','');ar(x,130,260,q*a,0,'#8b2020','');ar(x,60,190,0,q*a,'#8b2020','')}
+ar(x,260,230,420,0,'#1d1b18','t',8);ar(x,260,410,0,-350,'#1d1b18','',8);
+[[Ph,mp,'#102b50','Φ'],[Em,me,'#8b2020','ε']].forEach(([g,m,col,nm])=>{x.strokeStyle=col;x.lineWidth=2;x.beginPath();for(let i=0;i<=200;i++){const u=i*T/200;x[i?'lineTo':'moveTo'](px(u),230-g(u)/m*85)}x.stroke();x.fillStyle='#d99a18';x.beginPath();x.arc(px(t),230-g(t)/m*85,5,0,7);x.fill();pill(x,nm,px(T),230-g(T)/m*85,1,0,col)});
+const dir=Math.abs(e)<1e-6?'none':dB>0?'counterclockwise':'clockwise';
+return[`t=${f2(t)} s · B=${f2(B)} T · Φ=${f2(Ph(t)*1e3)} mWb · ε=${f2(e)} V · induced current ${dir}`,(c?[tx`$\Phi(t)=B_0A\sin\omega t$, $\omega=2\pi f=${f2(w)}\,\text{rad/s}$`,tx`$\varepsilon=-N\frac{d\Phi}{dt}=-NAB_0\omega\cos\omega t$, so $\varepsilon_{max}=${f2(me)}\,\text{V}$`,tx`$I=\frac{\varepsilon}{R}=${f2(e/R)}\,\text{A}$, $P=\frac{\varepsilon^2}{R}=${f2(e*e/R)}\,\text{W}$, $\langle P\rangle=\frac{\varepsilon_{max}^2}{2R}=${f2(me*me/2/R)}\,\text{W}$`,tx`Charge through the loop: $q=\int I\,dt=\frac{N\,\Delta\Phi}{R}$`]:[tx`$\Phi=BA\cos\theta=${f2(B)}(${A}\times10^{-4})=${f2(Ph(t)*1e3)}\,\text{mWb}$`,tx`$\varepsilon=-N\frac{\Delta\Phi}{\Delta t}$: over a quarter cycle the average is $4fNB_0A=${f2(4*fr*N*B0*Ar)}\,\text{V}$`,tx`Instantaneous $\varepsilon=${f2(e)}\,\text{V}$ (the slope of the $\Phi$ curve, flipped)`]).concat([`Lenz: induced current is ${dir}${dir=='none'?'':' (it opposes the change in flux)'}.`]).join('\n')]}
+function dsl(x){const lam=V.lam*1e-9,d=V.d*1e-6,L=V.L,dy=lam*L/d,hu=270*(700-V.lam)/300,Y=.06,px=y=>350+y/Y*290;
+x.fillStyle='#000';x.fillRect(60,320,580,80);for(let i=0;i<580;i++){const y=(i-290)/290*Y,I=Math.cos(Math.PI*d*y/(lam*L))**2;x.fillStyle=`hsl(${hu},100%,${50*I}%)`;x.fillRect(60+i,320,1,80)}
+ar(x,60,300,600,0,'#1d1b18','y',8);ar(x,350,300,0,-250,'#1d1b18','',8);x.strokeStyle=`hsl(${hu},90%,40%)`;x.lineWidth=2.2;x.beginPath();for(let i=0;i<=580;i++){const y=(i-290)/290*Y,I=Math.cos(Math.PI*d*y/(lam*L))**2;x[i?'lineTo':'moveTo'](60+i,300-I*210)}x.stroke();
+x.font='13px KaTeX_Main,serif';x.fillStyle='#1d1b18';x.textAlign='center';for(let m=-4;m<=4;m++){const X=px(m*dy);if(X>60&&X<640){x.beginPath();x.moveTo(X,300);x.lineTo(X,306);x.stroke();x.fillText(m,X,420)}}x.textAlign='left';x.fillText('order m of each bright fringe',60,440);
+const th=Math.asin(Math.min(1,lam/d)),n=2*Math.floor(Y/dy)+1;
+return[`Δy=${f2(dy*1000)} mm · θ₁=${f2(th*57.2958)}° · ${n} bright fringes within ±6 cm`,[tx`Bright: $d\sin\theta=m\lambda$ (path difference $\delta=\frac{dy}{L}$ on the screen).`,tx`$\Delta y=\frac{\lambda L}{d}=\frac{(${V.lam}\times10^{-9})(${V.L})}{${V.d}\times10^{-6}}=${f2(dy*1000)}\,\text{mm}$`,tx`First order: $\theta_1=\sin^{-1}\frac{\lambda}{d}=${f2(th*57.2958)}^\circ$`,tx`Intensity: $I=I_0\cos^2\left(\frac{\pi d\,y}{\lambda L}\right)$. Raise $\lambda$ or $L$, or lower $d$, and the fringes spread out.`].join('\n')]}
+function pv(x){const R=8.314,n=V.n,T1=V.T1,V1=V.V1*1e-3,pr=V.pr||'isothermal',V2=pr=='isochoric'?V1:V.V2*1e-3,g=5/3,P1=n*R*T1/V1;let P2,T2;
+if(pr=='isobaric'){P2=P1;T2=P2*V2/(n*R)}else if(pr=='isothermal'){T2=T1;P2=n*R*T1/V2}else if(pr=='adiabatic'){P2=P1*(V1/V2)**g;T2=P2*V2/(n*R)}else{T2=V.T2;P2=n*R*T2/V1}
+const Pf=v=>pr=='isobaric'?P1:pr=='isothermal'?n*R*T1/v:P1*(V1/v)**g,Wb=pr=='isobaric'?P1*(V2-V1):pr=='isothermal'?n*R*T1*Math.log(V2/V1):pr=='adiabatic'?(P1*V1-P2*V2)/(g-1):0,dU=1.5*n*R*(T2-T1),Q=dU+Wb,Pm=Math.max(P1,P2,Pf(Math.min(V1,V2)),Pf(Math.max(V1,V2)))*1.25/1000,gx=v=>80+v*1000/45*560,gy=p=>400-p/1000/Pm*340;
+ar(x,80,400,590,0,'#1d1b18','',8);ar(x,80,400,0,-365,'#1d1b18','',8);x.font='12px KaTeX_Main,serif';x.fillStyle='#57524a';x.strokeStyle='#1d1b18';x.lineWidth=1;
+for(let i=0;i<=9;i++){const xx=gx(i*5e-3);x.beginPath();x.moveTo(xx,400);x.lineTo(xx,406);x.stroke();x.textAlign='center';x.fillText(i*5,xx,420)}for(let i=0;i<=5;i++){const yy=400-i*68;x.beginPath();x.moveTo(74,yy);x.lineTo(80,yy);x.stroke();x.textAlign='right';x.fillText((Pm*i/5).toFixed(0),70,yy+4)}x.textAlign='left';
+pill(x,'V (L)',650,388,0,-1,'#1d1b18');pill(x,'P (kPa)',86,42,1,0,'#1d1b18');
+const pts=[];for(let i=0;i<=60;i++){const v=V1+(V2-V1)*i/60;pts.push([gx(v),pr=='isochoric'?gy(P1+(P2-P1)*i/60):gy(Pf(v))])}
+x.fillStyle='#25845a33';x.beginPath();x.moveTo(gx(V1),400);pts.forEach(p=>x.lineTo(p[0],p[1]));x.lineTo(gx(V2),400);x.closePath();x.fill();x.strokeStyle='#102b50';x.lineWidth=2.4;x.beginPath();pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0],p[1]));x.stroke();
+[[V1,P1,'A'],[V2,P2,'B']].forEach(([v,p,l])=>{x.fillStyle='#d99a18';x.beginPath();x.arc(gx(v),gy(p),5,0,7);x.fill();pill(x,l,gx(v),gy(p),-.7,-.7,'#1d1b18')});
+const eq=pr=='isobaric'?tx`$P=\text{const}$: $W_{by}=P\Delta V=${f2(Wb)}\,\text{J}$`:pr=='isothermal'?tx`$PV=\text{const}$, $\Delta U=0$: $W_{by}=nRT\ln\frac{V_2}{V_1}=${f2(Wb)}\,\text{J}$`:pr=='adiabatic'?tx`$Q=0$, $PV^{\gamma}=\text{const}$ ($\gamma=\frac53$): $W_{by}=\frac{P_1V_1-P_2V_2}{\gamma-1}=${f2(Wb)}\,\text{J}$`:tx`$\Delta V=0$, so $W=0$ (no area under a vertical line)`;
+return[`${pr} · T₁=${f2(T1)} K → T₂=${f2(T2)} K · W_by=${f2(Wb)} J · Q=${f2(Q)} J · ΔU=${f2(dU)} J`,[tx`$P_1=\frac{nRT_1}{V_1}=${f2(P1/1000)}\,\text{kPa}$, $P_2=${f2(P2/1000)}\,\text{kPa}$, $T_2=${f2(T2)}\,\text{K}$`,eq,tx`$\Delta U=\tfrac32nR\Delta T=${f2(dU)}\,\text{J}$ (monatomic ideal gas)`,tx`First law: $\Delta U=Q+W_{on}$ with $W_{on}=-W_{by}=${f2(-Wb)}\,\text{J}\Rightarrow Q=${f2(Q)}\,\text{J}$`,'The shaded area under the curve is the work done by the gas (when $V$ increases).'].join('\n')]}
+function wav(x){const st=(V.wm||'standing')=='standing',t=Math.min(ST.t,st?10:5);ST.T=st?10:5;
+if(st){const n=V.n,L=V.L,v=V.vw,fn=n*v/(2*L),lam=2*L/n,X0=80,W=540,ph=Math.cos(6.2832*n*t/4),Y=u=>Math.sin(n*Math.PI*u);
+x.strokeStyle='#cfc5b2';x.lineWidth=1;x.setLineDash([4,4]);[1,-1].forEach(q=>{x.beginPath();for(let i=0;i<=200;i++){const u=i/200;x[i?'lineTo':'moveTo'](X0+u*W,230-q*90*Math.abs(Y(u)))}x.stroke()});x.setLineDash([]);
+x.strokeStyle='#102b50';x.lineWidth=3;x.beginPath();for(let i=0;i<=200;i++){const u=i/200;x[i?'lineTo':'moveTo'](X0+u*W,230-90*Y(u)*ph)}x.stroke();x.fillStyle='#1d1b18';x.fillRect(X0-8,185,8,90);x.fillRect(X0+W,185,8,90);
+for(let k=0;k<=n;k++){x.fillStyle='#8b2020';x.beginPath();x.arc(X0+k/n*W,230,4,0,7);x.fill();pill(x,'N',X0+k/n*W,230,0,1,'#8b2020')}for(let k=0;k<n;k++)pill(x,'A',X0+(k+.5)/n*W,125,0,-1,'#25845a');
+ar(x,X0,330,W,0,'#1d1b18','L',8);pill(x,'λ = 2L/n',X0+W/2,330,0,1,'#1d1b18');
+return[`n=${n} · f_n=${f2(fn)} Hz · λ=${f2(lam)} m · ${n+1} nodes, ${n} antinodes (slow motion)`,[tx`Fixed ends force nodes: $L=n\frac{\lambda_n}{2}\Rightarrow\lambda_n=\frac{2L}{n}=${f2(lam)}\,\text{m}$`,tx`$f_n=\frac{v}{\lambda_n}=\frac{nv}{2L}=${f2(fn)}\,\text{Hz}$, fundamental $f_1=${f2(v/(2*L))}\,\text{Hz}$`,tx`$y(x,t)=2A\sin\left(\frac{n\pi x}{L}\right)\cos(2\pi f_nt)$ (two traveling waves superposed)`,tx`Harmonics: ${[1,2,3,4].map(k=>f2(k*v/(2*L))).join(', ')} Hz (integer multiples of $f_1$)`].join('\n')]}
+const vs=V.vs,f0=V.f0,sv=90,ss=vs/343*90,sx=100+ss*t,M=vs/343;
+for(let te=0;te<=t;te+=.4){if(t-te>4)continue;const r=sv*(t-te);x.strokeStyle='rgba(31,111,181,'+(1-(t-te)/4.4).toFixed(2)+')';x.lineWidth=1.6;x.beginPath();x.arc(100+ss*te,230,r,0,6.2832);x.stroke()}
+if(M>=1){const th=Math.asin(1/M);x.strokeStyle='#8b2020';x.lineWidth=2;[1,-1].forEach(q=>{x.beginPath();x.moveTo(sx,230);x.lineTo(sx-420*Math.cos(th),230+q*420*Math.sin(th));x.stroke()})}
+x.fillStyle='#25845a';x.beginPath();x.arc(sx,230,7,0,7);x.fill();if(vs>0)ar(x,sx,205,45,0,'#25845a','v_s',8);
+[[670,'f_ahead'],[30,'f_behind']].forEach(([X,l])=>{x.fillStyle='#1d1b18';x.beginPath();x.arc(X,230,5,0,7);x.fill();pill(x,l,X,230,0,-1,'#1d1b18')});
+const fa=M<1?f0*343/(343-vs):Infinity,fb=f0*343/(343+vs);
+return[M<1?`f_ahead=${f2(fa)} Hz · f_behind=${f2(fb)} Hz · f₀=${f0} Hz`:`Mach ${f2(M)}: shock cone, half-angle ${f2(Math.asin(1/M)*57.2958)}°`,[tx`Source moving, listener at rest: $f'=f_0\frac{v}{v\mp v_s}$ (minus when approaching), $v=343\,\text{m/s}$`,M<1?tx`Ahead: $f'=${f0}\frac{343}{343-${vs}}=${f2(fa)}\,\text{Hz}$ (wavelength compressed to $\frac{v-v_s}{f_0}=${f2((343-vs)/f0)}\,\text{m}$)`:tx`$v_s\ge v$: wavefronts pile into a cone with $\sin\theta=\frac1M=${f2(1/M)}$`,tx`Behind: $f'=${f0}\frac{343}{343+${vs}}=${f2(fb)}\,\text{Hz}$ (stretched to $${f2((343+vs)/f0)}\,\text{m}$)`,'Circles are wavefronts emitted at equal time steps, each centered where the source was when it was emitted.'].join('\n')]}
+function rot(x){const c=S.c[0]=='C',th=V.th*Math.PI/180,g=9.8,L=6,sc=45,T=8,t=Math.min(ST.t,T),ks=[['block',0],['sphere',.4],['disk',.5],['hoop',1]],cols=['#766f64','#25845a','#1f6fb5','#8b2020'],ux=Math.cos(th),uy=Math.sin(th),nx=Math.sin(th),ny=-Math.cos(th),res=[];ST.T=T;
+ks.forEach(([nm,k],i)=>{const a=g*uy/(1+k),s=Math.min(.5*a*t*t,L),bx=90,by=60+i*62,ex=bx+ux*L*sc,ey=by+uy*L*sc;x.strokeStyle='#1d1b18';x.lineWidth=1.5;x.beginPath();x.moveTo(bx,by);x.lineTo(ex,ey);x.stroke();x.setLineDash([3,3]);x.beginPath();x.moveTo(ex,ey);x.lineTo(ex+nx*34,ey+ny*34);x.stroke();x.setLineDash([]);
+const cx=bx+ux*s*sc+nx*16,cy=by+uy*s*sc+ny*16,ph=k?s*sc/16:0;x.fillStyle='#fff';x.strokeStyle=cols[i];x.lineWidth=2.2;x.beginPath();x.arc(cx,cy,16,0,7);x.fill();x.stroke();if(k){x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+16*Math.cos(ph),cy+16*Math.sin(ph));x.stroke()}else{x.fillStyle=cols[i];x.fillRect(cx-3,cy-3,6,6)}
+pill(x,nm,bx-4,by,-1,0,'#1d1b18');res.push([nm,k,a,Math.sqrt(2*L/a),Math.sqrt(2*a*L)])});
+const ord=[...res].sort((p,q)=>p[3]-q[3]).map(r=>r[0]).join(' → '),tn=Math.tan(th);
+return[`Finish order: ${ord} · θ=${V.th}° · rolling depends only on I/mr², not on mass or radius`,[tx`Energy: $mgh=\tfrac12mv^2\left(1+\frac{I}{mr^2}\right)\Rightarrow a=\frac{g\sin\theta}{1+I/mr^2}$, $g\sin\theta=${f2(g*uy)}\,\text{m/s}^2$`,...res.map(r=>`${r[0]} (I/mr²=${r[1]}): a=${f2(r[2])} m/s², reaches the bottom in ${f2(r[3])} s at ${f2(r[4])} m/s`),tx`Rolling without slipping needs $\mu_s\ge\frac{k\tan\theta}{1+k}$: sphere ${f2(.4*tn/1.4)}, disk ${f2(tn/3)}, hoop ${f2(tn/2)}`,...(c?[tx`$I=\int r^2dm$: hoop $MR^2$; disk $\int_0^Rr^2\frac{M}{\pi R^2}2\pi r\,dr=\tfrac12MR^2$; sphere $\tfrac25MR^2$`,tx`Newton: $Mg\sin\theta-f=Ma$ and $fR=I\alpha=I\frac aR$, which gives the same $a$ (mass and radius cancel).`]:['Kinetic energy splits between translation and spin: the hoop puts half into rotation, the sphere only $\\frac27$.'])].join('\n')]}
+function bal(x){const g=9.8,L=4,sc=120,X0=110,c=S.c[0]=='C',{m1,d1,m2,d2,p,M}=V,xc=c&&V.lin?2*L/3:L/2,t1=-m1*g*(d1-p),t2=-m2*g*(d2-p),tb=-M*g*(xc-p),net=t1+t2+tb,phi=Math.max(-.3,Math.min(.3,-net*.012)),py0=290,px0=X0+p*sc,Rp=(q,h)=>[px0+(q-p)*sc*Math.cos(phi)-h*Math.sin(phi),py0+(q-p)*sc*Math.sin(phi)+h*Math.cos(phi)];
+x.save();x.translate(px0,py0);x.rotate(phi);x.fillStyle='#fff';x.strokeStyle='#1d1b18';x.lineWidth=2;x.fillRect(-p*sc,-6,L*sc,12);x.strokeRect(-p*sc,-6,L*sc,12);x.restore();
+x.fillStyle='#d5cbb8';x.strokeStyle='#1d1b18';x.beginPath();x.moveTo(px0,py0+6);x.lineTo(px0-20,py0+46);x.lineTo(px0+20,py0+46);x.closePath();x.fill();x.stroke();
+[[m1,d1,'#1f6fb5','m_1g','r_1',360],[m2,d2,'#8b2020','m_2g','r_2',385]].forEach(([m,d,col,lb,rl,yy])=>{const z=14+4*Math.sqrt(m),pc=Rp(d,-6-z/2);x.fillStyle='#fff';x.strokeStyle=col;x.lineWidth=2.2;x.beginPath();x.rect(pc[0]-z/2,pc[1]-z/2,z,z);x.fill();x.stroke();x.fillStyle=col;x.font='12px KaTeX_Main,serif';x.textAlign='center';x.fillText(m+' kg',pc[0],pc[1]+4);x.textAlign='left';ar(x,pc[0],pc[1],0,Math.min(95,40+m*4),col,lb,9);
+const xi=X0+d*sc;x.setLineDash([4,4]);x.strokeStyle=col;x.lineWidth=1.4;x.beginPath();x.moveTo(px0,yy);x.lineTo(xi,yy);x.moveTo(xi,yy-5);x.lineTo(xi,yy+5);x.stroke();x.setLineDash([]);pill(x,rl,(px0+xi)/2,yy,0,-1,col)});
+if(M>0){const pc=Rp(xc,0);ar(x,pc[0],pc[1],0,Math.min(95,40+M*4),'#766f64','Mg',9);const xi=X0+xc*sc;x.setLineDash([4,4]);x.strokeStyle='#766f64';x.beginPath();x.moveTo(px0,410);x.lineTo(xi,410);x.stroke();x.setLineDash([]);pill(x,'r_M',(px0+xi)/2,410,0,-1,'#766f64')}
+ar(x,px0,py0,0,-60,'#25845a','N',9);x.fillStyle='#1d1b18';x.beginPath();x.arc(px0,py0,4,0,7);x.fill();
+const mb=Math.abs(d2-p)<.05?NaN:(t1+tb)/(g*(d2-p));
+return[`Net torque about the pivot: ${f2(net)} N m · ${net>.05?'counterclockwise (right end lifts)':net<-.05?'clockwise (right end drops)':'balanced'}`,[tx`$\tau=-mg\,(x-x_p)$ with counterclockwise positive, pivot at $x_p=${p}\,\text{m}$`,tx`$\tau_1=${f2(t1)}$, $\tau_2=${f2(t2)}$, $\tau_{beam}=${f2(tb)}\,\text{N m}$`,tx`$\sum\tau=${f2(net)}\,\text{N m}$ ${Math.abs(net)<.05?'(rotational equilibrium)':''}`,tx`Pivot force: $N=(m_1+m_2+M)g=${f2((m1+m2+M)*g)}\,\text{N}$ (translational equilibrium)`,isNaN(mb)?'$m_2$ sits on the pivot: no torque.':mb>0?tx`To balance with $m_2$ at ${d2} m: $m_2=\frac{\tau_1+\tau_{beam}}{g(d_2-x_p)}=${f2(mb)}\,\text{kg}$`:'No positive $m_2$ at that position can balance it: move it to the other side of the pivot.',...(c&&V.lin?[tx`Beam with $\lambda\propto x$: $x_{cm}=\frac{\int x\lambda\,dx}{\int\lambda\,dx}=\frac{2L}{3}=${f2(2*L/3)}\,\text{m}$, and $\tau_{beam}=-g\int(x-x_p)\lambda\,dx$`]:[])].join('\n')]}
+function flu(x){const g=9.8;
+if((V.fm||'buoy')=='buoy'){const rf=V.rf,rb=V.rb,Vv=.01,fl=rb<rf,fr=fl?rb/rf:1,W=rb*Vv*g,Fb=rf*Vv*fr*g,N=fl?0:W-Fb,top=fl?190-(1-fr)*100:320,cx=350,cy=top+50,ln=q=>Math.min(115,q*.25);
+x.fillStyle='#1f6fb533';x.fillRect(142,190,416,230);x.strokeStyle='#1d1b18';x.lineWidth=3;x.beginPath();x.moveTo(140,90);x.lineTo(140,420);x.lineTo(560,420);x.lineTo(560,90);x.stroke();x.strokeStyle='#1f6fb5';x.lineWidth=1.5;x.setLineDash([6,4]);x.beginPath();x.moveTo(142,190);x.lineTo(558,190);x.stroke();x.setLineDash([]);
+x.fillStyle='#fff';x.strokeStyle='#8b5a1e';x.lineWidth=2.5;x.fillRect(300,top,100,100);x.strokeRect(300,top,100,100);if(fl){x.fillStyle='#1f6fb522';x.fillRect(301,190,98,top+100-190)}
+ar(x,cx,cy,0,ln(W),'#8b2020','mg',9);ar(x,cx,cy,0,-ln(Fb),'#1f6fb5','F_B',9);if(N>.5)ar(x,cx,cy+50,0,-ln(N),'#25845a','N',9);
+const h=(420-(top+100))/100*.1;
+return[`${fl?'Floats: '+f2(fr*100)+'% submerged':'Sinks (rests on the bottom)'} · W=${f2(W)} N · F_B=${f2(Fb)} N${N>.5?' · N='+f2(N)+' N':''}`,[tx`$F_B=\rho_fV_{sub}g=${f2(Fb)}\,\text{N}$ (weight of displaced fluid), $W=\rho_bVg=${f2(W)}\,\text{N}$`,fl?tx`Floating: $\rho_bVg=\rho_fV_{sub}g\Rightarrow\frac{V_{sub}}{V}=\frac{\rho_b}{\rho_f}=\frac{${rb}}{${rf}}=${f2(fr)}$`:tx`$\rho_b>\rho_f$: fully submerged, so $N=W-F_B=${f2(N)}\,\text{N}$ from the bottom`,tx`Gauge pressure on the bottom face: $\rho_fgh=${f2(rf*g*(fl?fr*.1:.1)/1000)}\,\text{kPa}$ at depth ${f2(fl?fr*.1:.1)} m`,'Block volume is fixed at $0.010\\,\\text{m}^3$.'].join('\n')]}
+const r1=V.r1,r2=V.r2,v1=V.v1,rho=1000,A1=Math.PI*(r1/100)**2,v2=v1*(r1/r2)**2,P1=V.P1*1000,P2=P1+.5*rho*(v1*v1-v2*v2),k=12,cy=290;
+x.strokeStyle='#1d1b18';x.lineWidth=3;[-1,1].forEach(q=>{x.beginPath();x.moveTo(40,cy+q*r1*k);x.lineTo(240,cy+q*r1*k);x.lineTo(300,cy+q*r2*k);x.lineTo(430,cy+q*r2*k);x.lineTo(490,cy+q*r1*k);x.lineTo(660,cy+q*r1*k);x.stroke()});
+x.fillStyle='#1f6fb522';x.beginPath();x.moveTo(40,cy-r1*k);x.lineTo(240,cy-r1*k);x.lineTo(300,cy-r2*k);x.lineTo(430,cy-r2*k);x.lineTo(490,cy-r1*k);x.lineTo(660,cy-r1*k);x.lineTo(660,cy+r1*k);x.lineTo(490,cy+r1*k);x.lineTo(430,cy+r2*k);x.lineTo(300,cy+r2*k);x.lineTo(240,cy+r1*k);x.lineTo(40,cy+r1*k);x.fill();
+ar(x,110,cy,Math.min(110,v1*22),0,'#25845a','v_1',9);ar(x,330,cy,Math.min(110,v2*22),0,'#25845a','v_2',9);
+[[150,r1,P1,'P_1'],[365,r2,P2,'P_2']].forEach(([X,r,P,l])=>{const hh=Math.max(0,Math.min(170,P/1000*.9)),top=cy-r*k;x.strokeStyle='#1d1b18';x.lineWidth=2;x.beginPath();x.moveTo(X-8,top);x.lineTo(X-8,top-175);x.moveTo(X+8,top);x.lineTo(X+8,top-175);x.stroke();x.fillStyle='#1f6fb5';x.fillRect(X-7,top-hh,14,hh);pill(x,l,X,top-178,0,-1,'#1d1b18')});
+return[`v₂=${f2(v2)} m/s · P₂=${f2(P2/1000)} kPa (gauge) · ${v2>v1?'narrow section: faster, lower pressure':'no constriction'}`,[tx`Continuity: $A_1v_1=A_2v_2\Rightarrow v_2=v_1\left(\frac{r_1}{r_2}\right)^2=${f2(v2)}\,\text{m/s}$, flow rate $Q=A_1v_1=${f2(A1*v1*1000)}\,\text{L/s}$`,tx`Bernoulli (level pipe): $P_1+\tfrac12\rho v_1^2=P_2+\tfrac12\rho v_2^2$`,tx`$P_2=P_1+\tfrac12\rho(v_1^2-v_2^2)=${f2(P1/1000)}+${f2(.5*rho*(v1*v1-v2*v2)/1000)}=${f2(P2/1000)}\,\text{kPa}$`,P2<0?'Gauge pressure below zero means below atmospheric: air would be drawn in (as in a venturi or atomizer).':'Taller manometer column means higher pressure.'].join('\n')]}
+function pe(x){const lam=V.lam,phi=V.phi,I0=V.I0,Va=V.Va,E=1240/lam,K=Math.max(0,E-phi),Vs=K,col=lam<400?'#6a3fb5':`hsl(${270*(700-lam)/300},90%,45%)`,Is=2*I0,Ia=v=>Vs<=0?0:Is*Math.min(1,Math.max(0,(v+Vs)/Vs)),gx=v=>400+(v+4)/8*260,gy=i=>400-i/21*300;
+x.fillStyle='#d5cbb8';x.strokeStyle='#1d1b18';x.lineWidth=2;x.fillRect(60,110,20,190);x.strokeRect(60,110,20,190);x.fillRect(290,110,20,190);x.strokeRect(290,110,20,190);pill(x,'metal',70,300,0,1,'#1d1b18');pill(x,'collector',300,300,0,1,'#1d1b18');
+for(let i=0;i<4;i++){const y=130+i*45;x.strokeStyle=col;x.fillStyle=col;ar(x,10,y-30,52,30,col,i?'':'hf',8)}
+if(K>0){const n=Math.min(10,2+I0);for(let i=0;i<n;i++){const y=125+i*(165/n)+6,px=100+(i%3)*30;x.fillStyle='#1f6fb5';x.beginPath();x.arc(px,y,4,0,7);x.fill();ar(x,px,y,Math.min(70,22+Math.sqrt(K)*28),0,'#1f6fb5',i==0?'K':'',6)}}else pill(x,'photon energy < φ: no electrons',190,90,0,-1,'#8b2020');
+x.fillStyle=Va>=0?'#25845a':'#8b2020';x.font='13px KaTeX_Main,serif';x.fillText('V = '+f2(Va)+' V (collector '+(Va>=0?'attracts':'repels')+' electrons)',50,350);
+ar(x,380,400,300,0,'#1d1b18','V (V)',8);ar(x,500,430,0,-340,'#1d1b18','',8);x.font='12px KaTeX_Main,serif';x.fillStyle='#57524a';x.textAlign='center';for(let v=-4;v<=4;v+=2){x.fillText(v,gx(v),418)}x.textAlign='left';pill(x,'I (μA)',506,70,1,0,'#1d1b18');
+x.strokeStyle=col;x.lineWidth=2.4;x.beginPath();for(let i=0;i<=160;i++){const v=-4+i/20;x[i?'lineTo':'moveTo'](gx(v),gy(Ia(v)))}x.stroke();x.fillStyle='#d99a18';x.beginPath();x.arc(gx(Va),gy(Ia(Va)),5,0,7);x.fill();
+if(Vs>0&&Vs<=4){x.setLineDash([4,4]);x.strokeStyle='#8b2020';x.beginPath();x.moveTo(gx(-Vs),400);x.lineTo(gx(-Vs),120);x.stroke();x.setLineDash([]);pill(x,'-V_s',gx(-Vs),400,0,1,'#8b2020')}
+return[`E=${f2(E)} eV · φ=${f2(phi)} eV · ${K>0?'K_max='+f2(K)+' eV, V_s='+f2(Vs)+' V':'below threshold: no photoelectrons'} · I=${f2(Ia(Va))} μA`,[tx`$E=hf=\frac{hc}{\lambda}=\frac{1240\,\text{eV nm}}{${lam}\,\text{nm}}=${f2(E)}\,\text{eV}$`,tx`Threshold: $f_0=\frac{\phi}{h}=${f2(phi/4.136e-15/1e14)}\times10^{14}\,\text{Hz}$, $\lambda_0=\frac{1240}{\phi}=${f2(1240/phi)}\,\text{nm}$`,K>0?tx`$K_{max}=hf-\phi=${f2(E)}-${f2(phi)}=${f2(K)}\,\text{eV}$, so $V_s=\frac{K_{max}}{e}=${f2(Vs)}\,\text{V}$ and $v_{max}=${f2(5.93e5*Math.sqrt(K)/1e6)}\times10^6\,\text{m/s}$`:tx`$hf<\phi$: no emission, however intense the light.`,'Intensity sets how many photons arrive, so it changes the saturation current but not $K_{max}$. Frequency (wavelength) changes $K_{max}$ but not the current plateau.'].join('\n')]}
 const HINT={mem:'MEMBER: click one joint, then another, to add or remove a member between them.',add:'+ JOINT: click empty space to place a joint (snaps to a 20 px grid).',del:'− JOINT: click a joint to delete it and its members.',load:'LOAD: click a joint to add or remove a downward load.',p:'PIN: click a joint to toggle a pin support (2 reactions).',r:'ROLLER: click a joint to toggle a roller support (1 vertical reaction).'};
 function lg(x,it,X0,Y0){x.font='11px ui-monospace,monospace';const t=([l,v])=>v?l+'  '+v:l,w=Math.max(...it.map(e=>x.measureText(t(e)).width))+34,h=it.length*17+10;X0=Math.min(X0,692-w);x.fillStyle='#fffdf8f2';x.strokeStyle='#d5cbb8';x.lineWidth=1;x.beginPath();x.roundRect(X0,Y0,w,h,8);x.fill();x.stroke();it.forEach((e,i)=>{x.fillStyle=e[2];x.beginPath();x.arc(X0+13,Y0+15+i*17,4,0,7);x.fill();x.fillStyle='#1d1b18';x.fillText(t(e),X0+24,Y0+19+i*17)})}
 function truss(x){const T=V.tr,a=an(T),act=ST.t>0,tt=Math.min(1,ST.t/3),lam=act?tt*tt*(3-2*tt):1,d=act&&a.F?defl(T):null;ST.T=3;
@@ -731,26 +1291,26 @@ return[`${a.st}${a.F?(act?` · load applied: ${Math.round(lam*100)}%`:' · press
 function setMd(k){V.md=k;V.sel=-1;document.querySelectorAll('[data-md]').forEach(b=>b.setAttribute('aria-selected',b.dataset.md==k));$('#hint').textContent=HINT[k];dr()}
 function setD(k){V.tr=TD[k]();V.sel=-1;rs();dr()}
 
-const MD={col:{n:'Collision lab',d:col,c:[['m1','Mass 1 (kg)',1,10,2,1],['v1','Velocity 1 (m/s)',-10,10,5,1],['m2','Mass 2 (kg)',1,10,3,1],['v2','Velocity 2 (m/s)',-10,10,-2,1],['e','Elasticity e',0,1,1,.1]]},osc:{n:'Oscillation lab',d:osc,c:[['m','Mass m (kg)',.5,5,1,.5],['k','Spring k (N/m)',5,100,25,5],['A','Amplitude A (m)',.5,2,1.5,.1],['b','Damping b (kg/s)',0,3,.4,.1,'cc'],['sim','Sim speed (×)',.25,2,1,.25]]},kin:{n:'Kinematics lab',d:kin,c:[['v0','Initial velocity v₀ (m/s)',-10,10,2,1],['a','Acceleration a₀ (m/s²)',-5,5,1,.5],['j','Jerk j (m/s³)',-2,2,.5,.1,'cc'],['sim','Sim speed (×)',.25,2,1,.25]]},fbd:{n:'Free-body diagram builder',d:fbd,c:[['th','Surface angle θ (°)',0,60,30,1],['m','Block mass m (kg)',.5,10,2,.5],['mu','Friction μ',0,1,.3,.05],['F','Applied force up the surface (N)',0,60,0,1],['M','Hanging mass M (kg)',.5,10,3,.5,'pu'],['k','Spring constant k (N/m)',5,100,30,1,'sp'],['x0','Spring stretch x₀ (m)',-2,2,.5,.1,'sp'],['sim','Sim speed (×)',.25,2,1,.25]]},
+const MD={pe:{n:'Photoelectric effect lab',d:pe,c:[['lam','Wavelength λ (nm)',150,700,300,10],['phi','Work function φ (eV)',1.5,5,2.3,.1],['I0','Light intensity (relative)',1,10,5,1],['Va','Applied voltage V (V)',-4,4,0,.1]]},flu:{n:'Fluids lab (buoyancy and Bernoulli)',d:flu,c:[['rf','Fluid density ρ_f (kg/m³)',700,1400,1000,50,'bu'],['rb','Block density ρ_b (kg/m³)',200,2500,600,50,'bu'],['r1','Wide radius r₁ (cm)',2,6,4,.5,'pp'],['r2','Narrow radius r₂ (cm)',1.5,5,2,.5,'pp'],['v1','Inflow speed v₁ (m/s)',.5,5,2,.5,'pp'],['P1','Inlet gauge pressure P₁ (kPa)',20,200,100,10,'pp']]},bal:{n:'Balance lab (torque and equilibrium)',d:bal,c:[['m1','Mass m₁ (kg)',1,10,4,1],['d1','m₁ position from left end (m)',0,4,.5,.1],['m2','Mass m₂ (kg)',1,10,2,1],['d2','m₂ position from left end (m)',0,4,3.5,.1],['p','Pivot position (m)',.5,3.5,2,.1],['M','Beam mass M (kg)',0,10,0,1]]},rot:{n:'Rolling lab (incline race)',d:rot,c:[['th','Incline angle θ (°)',5,35,20,1],['sim','Sim speed (×)',.25,2,1,.25]]},wav:{n:'Waves lab (standing waves and Doppler)',d:wav,c:[['n','Harmonic n',1,6,2,1,'sw'],['L','String length L (m)',.5,2,1,.1,'sw'],['vw','Wave speed v (m/s)',20,200,80,5,'sw'],['vs','Source speed v_s (m/s)',0,400,120,10,'dp'],['f0','Source frequency f₀ (Hz)',100,1000,440,10,'dp'],['sim','Sim speed (×)',.25,2,1,.25]]},pv:{n:'PV-diagram lab',d:pv,c:[['n','Moles n',.5,2,1,.1],['T1','Initial temperature T₁ (K)',200,600,300,10],['V1','Initial volume V₁ (L)',5,30,10,1],['V2','Final volume V₂ (L)',5,40,20,1],['T2','Final temperature T₂ (K) for isochoric',200,900,500,10,'iso']]},ind:{n:'Induction lab (Faraday)',d:ind,c:[['B0','Peak field B₀ (T)',.1,1,.5,.1],['f','Frequency f (Hz)',.5,3,1,.5],['A','Loop area A (cm²)',50,500,200,10],['N','Turns N',1,20,5,1],['R','Loop resistance R (Ω)',1,20,5,1,'cc']]},dsl:{n:'Double-slit lab',d:dsl,c:[['lam','Wavelength λ (nm)',400,700,550,10],['d','Slit spacing d (μm)',50,300,100,10],['L','Screen distance L (m)',.5,3,2,.1]]},cir:{n:'Circuits lab',d:cir,c:[['Vb','Battery V (V)',1,24,12,1],['R1','R₁ (Ω)',1,50,4,1],['R2','R₂ (Ω)',1,50,6,1],['R3','R₃ (Ω)',1,50,12,1]]},opt:{n:'Lens lab',d:opt,c:[['s','Object distance s (cm)',5,40,25,1],['f','Focal length |f| (cm)',5,20,10,1],['h','Object height h (cm)',1,5,3,.5]]},rc:{n:'RC / RL circuit lab',d:rc,c:[['R','Resistance R (kΩ for RC, Ω for RL)',1,50,10,1],['Cc','Capacitance C (μF)',10,500,100,10],['L','Inductance L (H)',.1,5,1,.1,'rlv'],['Vb','Battery V (V)',1,24,12,1]]},orb:{n:'Orbit lab',d:orb,c:[['k','Launch speed (× circular speed)',.4,1.45,.8,.05],['sim','Sim speed (×)',.25,2,1,.25]]},col:{n:'Collision lab',d:col,c:[['m1','Mass 1 (kg)',1,10,2,1],['v1','Velocity 1 (m/s)',-10,10,5,1],['m2','Mass 2 (kg)',1,10,3,1],['v2','Velocity 2 (m/s)',-10,10,-2,1],['e','Elasticity e',0,1,1,.1]]},osc:{n:'Oscillation lab',d:osc,c:[['m','Mass m (kg)',.5,5,1,.5],['k','Spring k (N/m)',5,100,25,5],['A','Amplitude A (m)',.5,2,1.5,.1],['b','Damping b (kg/s)',0,3,.4,.1,'cc'],['sim','Sim speed (×)',.25,2,1,.25]]},kin:{n:'Kinematics lab',d:kin,c:[['v0','Initial velocity v₀ (m/s)',-10,10,2,1],['a','Acceleration a₀ (m/s²)',-5,5,1,.5],['j','Jerk j (m/s³)',-2,2,.5,.1,'cc'],['sim','Sim speed (×)',.25,2,1,.25]]},fbd:{n:'Free-body diagram builder',d:fbd,c:[['th','Surface angle θ (°)',0,60,30,1],['m','Block mass m (kg)',.5,10,2,.5],['mu','Static friction μₛ',0,1,.5,.05],['mk','Kinetic friction μₖ (never above μₛ)',0,1,.3,.05],['F','Applied force up the surface (N)',0,60,0,1],['M','Hanging mass M (kg)',.5,10,3,.5,'pu'],['k','Spring constant k (N/m)',5,100,30,1,'sp'],['x0','Spring stretch x₀ (m)',-2,2,.5,.1,'sp'],['sim','Sim speed (×)',.25,2,1,.25]]},
 proj:{n:'Projectile motion',d:proj,c:[['v','Launch speed (m/s)',5,50,25,1],['a','Angle (°)',5,85,45,1],['h','Launch height (m)',0,30,10,1],['g','Gravity (m/s²)',1.6,25,9.8,.1],['sim','Sim speed (×)',.25,2,1,.25]]},
 truss:{n:'Truss analysis',d:truss,c:[['P','Load at each loaded joint (kN)',1,50,10,1],['sim','Sim speed (×)',.25,2,1,.25]]},
 efield:{n:'Electric field of point charges',d:efield,c:[['R','Gaussian surface radius (px)',30,300,100,10,'cc']]},
 mag:{n:'Charged particle in a magnetic field',d:mag,c:[['v','Speed (10⁶ m/s)',.5,10,2,.1],['B','B into page (T)',.1,2,.5,.05],['s','Charge sign (−1 / +1)',-1,1,1,2],['E','Electric field E (10⁵ V/m)',0,30,3,.5,'cc']]}};
 const PR={inc:{th:30,m:2,mu:.3,F:0,sp:0,pu:0},pul:{th:0,m:3,mu:.2,F:0,sp:0,pu:1,M:2},spr:{th:0,m:2,mu:.1,F:0,sp:1,pu:0,k:30,x0:1.5},all:{th:20,m:2,mu:.25,F:0,sp:1,pu:1,k:25,x0:.5,M:3}};
 function dv(k){V={mode:1,sim:1,sp:0,pu:0,cl:0,md:'mem',sel:-1,gv:1};MD[k].c.forEach(c=>V[c[0]]=c[4]);if(k=='truss')V.tr=TD.warren();rs()}
-function models(){if(!LABC[S.c].includes(S.m)){S.m=LABC[S.c][0];dv(S.m)}V.cc=+(S.c[0]=='C');const m=MD[S.m],pb=['fbd','proj','truss','kin','osc'].includes(S.m),ck=(k,l)=>`<label class="meta"><input type="checkbox" style="width:auto" ${V[k]?'checked':''} onchange="V.${k}=+this.checked;rs();R()"> ${l}</label>`,tb=(l,cur,fn)=>`<button class="tab" aria-selected="${cur}" onclick="${fn}">${l}</button>`;
+function models(){if(!LABC[S.c].includes(S.m)){S.m=LABC[S.c][0];dv(S.m)}V.cc=+(S.c[0]=='C');V.rlv=+!!V.rl;V.iso=+(V.pr=='isochoric');V.bu=+((V.fm||'buoy')=='buoy');V.pp=1-V.bu;V.sw=+((V.wm||'standing')=='standing');V.dp=1-V.sw;const m=MD[S.m],pb=['fbd','proj','truss','kin','osc','col','rc','orb','ind','wav','rot'].includes(S.m),ck=(k,l)=>`<label class="meta"><input type="checkbox" style="width:auto" ${V[k]?'checked':''} onchange="V.${k}=+this.checked;rs();R()"> ${l}</label>`,tb=(l,cur,fn)=>`<button class="tab" aria-selected="${cur}" onclick="${fn}">${l}</button>`;
 return`<div class="row" style="margin-bottom:12px">${LABC[S.c].map(k=>tb(MD[k].n.toUpperCase(),S.m==k,`setM('${k}')`)).join('')}</div>
 <div class="lab"><div class="card"><h2>${m.n}</h2><canvas id="cv" width="700" height="460"></canvas><div class="ro" id="ro"></div>
 <div class="grp">${pb?`<button class="btn pri" id="pb" onclick="pl()">PLAY</button><button class="btn" onclick="rs();dr()">RESET</button>`:''}
 ${S.m=='fbd'?`<span class="meta">PRESETS</span>${[['inc','INCLINE'],['pul','TABLE + PULLEY'],['spr','SPRING'],['all','ALL']].map(([k,l])=>`<button class="btn" onclick="setP('${k}')">${l}</button>`).join('')}${ck('sp','Spring')}${ck('pu','Pulley + hanging mass')}`:''}
-${S.m=='kin'?`<span class="meta">GRAPH</span>${ck('gx','Position x')}${ck('gv','Velocity v')}${ck('ga','Acceleration a')}`:''}
+${S.m=='bal'&&S.c[0]=='C'?ck('lin','Beam density ∝ x (calculus)'):''}${S.m=='opt'?ck('div','Diverging lens'):''}${S.m=='rc'?`${ck('dis','Discharge (off = charge)')}${ck('rl','RL circuit instead of RC')}`:''}${S.m=='kin'?`<span class="meta">X-AXIS</span><select onchange="V.ax=this.value;dr()">${[['t','time t'],['x','position x'],['v','velocity v'],['a','acceleration a']].map(([k,l])=>`<option value="${k}" ${(V.ax||'t')==k?'selected':''}>${l}</option>`).join('')}</select><span class="meta">Y-AXIS</span><select onchange="V.ay=this.value;dr()">${[['v','velocity v'],['x','position x'],['a','acceleration a'],['all','all three (scaled)']].map(([k,l])=>`<option value="${k}" ${(V.ay||'v')==k?'selected':''}>${l}</option>`).join('')}</select>`:''}${S.m=='flu'?`<span class="meta">MODE</span><select onchange="V.fm=this.value;R()">${[['buoy','Buoyancy'],['pipe','Pipe flow (Bernoulli)']].map(([k,l])=>`<option value="${k}" ${(V.fm||'buoy')==k?'selected':''}>${l}</option>`).join('')}</select>`:''}${S.m=='wav'?`<span class="meta">MODE</span><select onchange="V.wm=this.value;R()">${[['standing','Standing waves on a string'],['doppler','Doppler effect']].map(([k,l])=>`<option value="${k}" ${(V.wm||'standing')==k?'selected':''}>${l}</option>`).join('')}</select>`:''}${S.m=='pv'?`<span class="meta">PROCESS</span><select onchange="V.pr=this.value;R()">${['isothermal','isobaric','isochoric','adiabatic'].map(k=>`<option ${(V.pr||'isothermal')==k?'selected':''}>${k}</option>`).join('')}</select>`:''}
 ${S.m=='proj'?`<span class="meta">LAUNCH FROM</span><button class="btn" onclick="V.cl=0;dr()">WOODEN BLOCK</button><button class="btn" onclick="V.cl=1;dr()">CLIFF</button>`:''}
 ${S.m=='efield'?`<button class="btn" onclick="V.mode=1;dr()">ADD +</button><button class="btn" onclick="V.mode=-1;dr()">ADD −</button><button class="btn" onclick="V.ch=null;dr()">RESET</button><button class="btn" onclick="V.ch=[];dr()">CLEAR</button>`:''}</div>
 ${S.m=='truss'?`<div class="grp"><span class="meta">DESIGN</span>${[['tri','TRIANGLE'],['warren','WARREN'],['pratt','PRATT'],['howe','HOWE']].map(([k,l])=>`<button class="btn" onclick="setD('${k}')">${l}</button>`).join('')}</div><div class="grp"><span class="meta">EDIT</span>${[['mem','MEMBER'],['add','+ JOINT'],['del','− JOINT'],['load','LOAD'],['p','PIN'],['r','ROLLER']].map(([k,l])=>`<button class="tab" data-md="${k}" aria-selected="${V.md==k}" onclick="setMd('${k}')">${l}</button>`).join('')}</div><div class="meta" id="hint" style="padding-bottom:8px">${HINT[V.md]}</div>`:''}
 </div>
 <div class="card side"><h3>Calculations</h3><div id="calc"></div><h3 style="margin-top:14px">Variables</h3>${m.c.filter(c=>!c[6]||V[c[6]]).map(([k,l,a,b,d,s])=>`<div class="ctl"><label>${l}</label><input type="range" min="${a}" max="${b}" step="${s}" value="${V[k]??d}" oninput="V['${k}']=+this.value;$('#v${k}').textContent=this.value;${k=='sim'?'':'rs();'}dr()"><span id="v${k}">${V[k]??d}</span></div>`).join('')}</div></div>`}
 function setM(k){S.m=k;dv(k);R()}function setP(n){Object.assign(V,PR[n]);rs();R()}
-function pl(){if((['proj','truss','kin','osc'].includes(S.m))&&ST.t>=ST.T)ST.t=0;ST.run=!ST.run}
+function pl(){if((['proj','truss','kin','osc','col','rc','orb','ind','wav','rot'].includes(S.m))&&ST.t>=ST.T)ST.t=0;ST.run=!ST.run}
 function tClick(px,py){const T=V.tr,i=T.n.findIndex(p=>Math.hypot(p.x-px,p.y-py)<18),md=V.md;
 if(md=='mem'){if(i<0||V.sel==i)V.sel=-1;else if(V.sel<0)V.sel=i;else{const k=T.m.findIndex(([a,b])=>(a==V.sel&&b==i)||(a==i&&b==V.sel));k>=0?T.m.splice(k,1):T.m.push([V.sel,i]);V.sel=-1}}
 else if(md=='add'&&i<0)T.n.push({x:Math.max(20,Math.min(680,Math.round(px/20)*20)),y:Math.max(20,Math.min(420,Math.round(py/20)*20))});
@@ -759,7 +1319,7 @@ else if(md=='load'&&i>=0)T.n[i].P=T.n[i].P?0:1;else if((md=='p'||md=='r')&&i>=0)
 let LC='';function dr(ts){const c=$('#cv');if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,700,460);x.fillStyle='#fffdf8';x.fillRect(0,0,700,460);x.strokeStyle='#f0e9da';x.lineWidth=1;x.beginPath();for(let i=0;i<=700;i+=40){x.moveTo(i,0);x.lineTo(i,460)}for(let j=0;j<=460;j+=40){x.moveTo(0,j);x.lineTo(700,j)}x.stroke();x.lineCap='round';x.lineJoin='round';const r=MD[S.m].d(x,ts),k=S.m+(r[1]||'');$('#ro').textContent=r[0];if(k!==LC){LC=k;const e=$('#calc');e.innerHTML=(r[1]||'').split('\n').map(l=>`<div class="cl">${E(l)}</div>`).join('');M(e)}}
 function initM(){if(V.mode===undefined)dv(S.m);LC='';const id=++LP,cv=$('#cv');
 cv.onclick=e=>{const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*700/r.width,py=(e.clientY-r.top)*460/r.height;if(S.m=='truss')return tClick(px,py);if(S.m!='efield')return;(V.ch||(V.ch=[])).push({x:px,y:py,q:V.mode});dr()};
-const f=ts=>{if(id!=LP||S.t!='models')return;if(ST.run){const dt=Math.min(.05,(ts-ST.last)/1000)*(V.sim||1);if(S.m=='fbd')stepF(dt);else if(['proj','truss','kin','osc'].includes(S.m)){ST.t+=dt;if(ST.t>=ST.T){ST.t=ST.T;ST.run=0}}}ST.last=ts;dr(ts);const b=$('#pb');if(b)b.textContent=ST.run?'PAUSE':'PLAY';requestAnimationFrame(f)};
+const f=ts=>{if(id!=LP||S.t!='models')return;if(ST.run){const dt=Math.min(.05,(ts-ST.last)/1000)*(V.sim||1);if(S.m=='fbd')stepF(dt);else if(['proj','truss','kin','osc','col','rc','orb','ind','wav','rot'].includes(S.m)){ST.t+=dt;if(ST.t>=ST.T){ST.t=ST.T;ST.run=0}}}ST.last=ts;dr(ts);const b=$('#pb');if(b)b.textContent=ST.run?'PAUSE':'PLAY';requestAnimationFrame(f)};
 S.m=='efield'?dr():requestAnimationFrame(f)}
 /* ---------- tests ---------- */
 function tests(){const c=C[S.c];if(T&&T.key==key()&&T.mcq)return testH();
@@ -770,93 +1330,393 @@ Q|A car moving at 20 m/s brakes uniformly and stops in 5 s. How far does it trav
 Q|A ball is thrown straight up. At its highest point, which statement is true?|$v=0$ and $a=0$|$v=0$ and $a=10\,\text{m/s}^2$ downward|$v=0$ and $a=10\,\text{m/s}^2$ upward|$v\ne0$ and $a=10\,\text{m/s}^2$ downward|1|Gravity still acts at the top, so $a=g$ downward.
 Q|The $x$-$t$ graph of an object is a parabola opening upward with its vertex at the origin. The object has:|constant velocity|constant positive acceleration, starting from rest|constant negative acceleration|zero acceleration|1|$x=\tfrac12at^2$ with $a>0$ gives an upward-opening parabola.
 Q|A ball is kicked horizontally at 12 m/s from a 45 m cliff ($g=10\,\text{m/s}^2$). How far from the base does it land?|12 m|36 m|108 m|540 m|1|$t=\sqrt{2(45)/10}=3$ s, so $x=12(3)=36$ m.
-F|A cart starts from rest at $x=0$, accelerates at $2\,\text{m/s}^2$ for 4 s, then moves at constant velocity for 3 s.
-P|(a)|Find the cart's velocity at $t=4$ s.|1|$v=at=8$ m/s.
-P|(b)|Find the cart's position at $t=7$ s.|2|$x=\tfrac12(2)(16)+8(3)=16+24=40$ m.
-P|(c)|Describe the $v$-$t$ graph from 0 to 7 s.|2|A straight line rising from 0 to 8 m/s over 4 s, then a horizontal line at 8 m/s until 7 s.
 #P1:1
 Q|Blocks of 2 kg and 4 kg touch on a frictionless table. A 12 N force pushes the 2 kg block toward the 4 kg block. What force does the 2 kg block exert on the 4 kg block?|4 N|6 N|8 N|12 N|2|$a=\frac{12}{6}=2\,\text{m/s}^2$, so $F=4(2)=8$ N.
 Q|An elevator moving upward is slowing down. Compared with a passenger's weight, the scale reading is:|greater|the same|less|zero|2|Acceleration is downward, so $N<mg$.
 Q|A 10 kg block rests on a 30° incline ($g=10$). What is the friction force?|0 N|50 N|87 N|100 N|1|$f=mg\sin30°=50$ N.
 Q|A 1000 kg car drives at 10 m/s around a flat circular curve of radius 50 m. What net force is needed?|200 N|2000 N|20 000 N|50 000 N|1|$F=\frac{mv^2}{r}=\frac{1000(100)}{50}=2000$ N.
-F|A 2 kg block rests on a rough horizontal surface ($\mu_k=0.2$). A 10 N force pulls it at 30° above the horizontal. Use $g=10\,\text{m/s}^2$.
-P|(a)|List all forces on the block and their directions.|2|Weight down, normal force up, pull at 30° above horizontal, kinetic friction opposing motion.
-P|(b)|Find the normal force.|1|$N=mg-F\sin30°=20-5=15$ N.
-P|(c)|Find the block's acceleration.|2|$f=0.2(15)=3$ N; $a=\frac{10\cos30°-3}{2}=2.8\,\text{m/s}^2$.
 #P1:2
 Q|A 2 kg ball is released from rest 5 m above the ground ($g=10$). Its speed at the ground, ignoring air, is:|5 m/s|10 m/s|50 m/s|100 m/s|1|$mgh=\tfrac12mv^2\Rightarrow v=\sqrt{2(10)(5)}=10$ m/s.
 Q|A force of 10 N acts along an object's displacement for 3 m, then 20 N acts along the displacement for 2 m. Total work?|50 J|60 J|70 J|100 J|2|$10(3)+20(2)=70$ J.
 Q|A spring ($k=200$ N/m) compressed 0.1 m launches a 0.25 kg block on a frictionless surface. Launch speed?|1.0 m/s|2.0 m/s|2.8 m/s|4.0 m/s|2|$1=\tfrac12(0.25)v^2\Rightarrow v=2.8$ m/s.
 Q|A 60 kg student climbs 3 m of stairs in 6 s ($g=10$). Average power?|30 W|300 W|1800 W|3000 W|1|$P=\frac{60(10)(3)}{6}=300$ W.
-F|A 0.5 kg block slides from rest down a frictionless curved track of height 1.2 m, then crosses a rough horizontal section 2 m long ($\mu=0.3$). Use $g=10$.
-P|(a)|Find the block's speed at the bottom of the curve.|2|$v=\sqrt{2(10)(1.2)}=4.9$ m/s.
-P|(b)|Find the work done by friction on the rough section.|2|$W=-\mu mgd=-0.3(0.5)(10)(2)=-3$ J.
-P|(c)|Find the speed at the end of the rough section.|1|$\tfrac12(0.5)v^2=6-3\Rightarrow v=3.5$ m/s.
 #P1:3
 Q|A 2 kg cart moving at 3 m/s collides and sticks to a 1 kg cart at rest. The final speed is:|1 m/s|2 m/s|3 m/s|4.5 m/s|1|$v=\frac{2(3)}{3}=2$ m/s.
 Q|A force-time graph is a triangle with a peak of 10 N lasting 0.4 s total. The impulse is:|2 N s|4 N s|5 N s|10 N s|0|Area $=\tfrac12(0.4)(10)=2$ N s.
 Q|Two carts collide and stick together. Which quantity is NOT conserved?|total momentum|total kinetic energy|total mass|none of these|1|A perfectly inelastic collision loses kinetic energy.
 Q|A 0.1 kg ball hits a wall at 20 m/s and rebounds at 15 m/s. The magnitude of the impulse is:|0.5 N s|1.5 N s|3.5 N s|5.0 N s|2|$\Delta p=0.1(15+20)=3.5$ N s.
-F|Cart A (1 kg) moves at 4 m/s toward cart B (3 kg) at rest. The collision is elastic.
-P|(a)|Write the two conservation equations.|2|Momentum: $1(4)=1v_A+3v_B$. Energy: $\tfrac12(1)(16)=\tfrac12v_A^2+\tfrac12(3)v_B^2$.
-P|(b)|Find both final velocities.|2|$v_A=-2$ m/s, $v_B=+2$ m/s.
-P|(c)|Verify that kinetic energy is conserved.|1|Before: 8 J. After: $\tfrac12(4)+\tfrac12(3)(4)=2+6=8$ J.
 #P1:4
 Q|A 20 N force acts perpendicular to a wrench 0.4 m from the pivot. The torque is:|2 N m|8 N m|20 N m|50 N m|1|$\tau=rF=0.4(20)=8$ N m.
 Q|A 2 kg mass hangs 0.3 m left of the pivot of a balanced massless beam. Where must a 1 kg mass hang on the right?|0.15 m|0.3 m|0.6 m|1.2 m|2|$2(0.3)=1(x)\Rightarrow x=0.6$ m.
 Q|A disk has $I=0.5$ kg m² and net torque 2 N m. Its angular acceleration is:|0.25 rad/s²|1 rad/s²|4 rad/s²|8 rad/s²|2|$\alpha=\frac{\tau}{I}=4$ rad/s².
 Q|The masses on a rotating rod move farther from the axis while the same torque acts. The angular acceleration:|increases|stays the same|decreases|becomes zero|2|$I$ increases, so $\alpha=\tau/I$ decreases.
-F|A uniform 4 kg, 2 m beam is hinged to a wall and held horizontal by a cable attached to its far end, 30° above horizontal. Use $g=10$.
-P|(a)|Draw and label all forces on the beam.|2|Weight at the center, tension at the free end along the cable, hinge force at the wall.
-P|(b)|Write the torque equation about the hinge.|1|$T\sin30°(2)=mg(1)$.
-P|(c)|Find the tension.|2|$T(0.5)(2)=40\Rightarrow T=40$ N.
 #P1:5
 Q|A disk with $I=0.2$ kg m² spins at 10 rad/s. Its rotational kinetic energy is:|1 J|2 J|10 J|20 J|2|$\tfrac12(0.2)(100)=10$ J.
 Q|A spinning skater pulls in her arms and her rotational inertia halves. Her angular speed:|halves|stays the same|doubles|quadruples|2|$L=I\omega$ is conserved.
 Q|A ball rolls without slipping at 4 m/s with radius 0.1 m. Its angular speed is:|0.4 rad/s|4 rad/s|40 rad/s|400 rad/s|2|$\omega=\frac vr=40$ rad/s.
 Q|A hoop and a solid disc of equal mass and radius roll down the same incline from rest. Which arrives first?|the hoop|the disc|they tie|depends on the mass|1|The disc has smaller $I/mr^2$, so more energy goes into translation.
-F|Disc 1 ($I=2$ kg m²) spins at 6 rad/s. Disc 2 ($I=4$ kg m²), at rest, is dropped onto it and they stick.
-P|(a)|Find the final angular speed.|2|$2(6)=6\omega\Rightarrow\omega=2$ rad/s.
-P|(b)|Find the kinetic energy before and after.|2|Before $\tfrac12(2)(36)=36$ J; after $\tfrac12(6)(4)=12$ J.
-P|(c)|Explain the change in kinetic energy.|1|Friction between the discs does negative work and transfers energy to thermal energy.
 #P1:6
 Q|A block on a spring oscillates with period 2 s. If the mass is quadrupled, the period becomes:|1 s|2 s|4 s|8 s|2|$T\propto\sqrt m$.
 Q|At maximum displacement in SHM:|speed is maximum|acceleration is zero|kinetic energy is maximum|speed is zero and acceleration is maximum|3|At the ends the object momentarily stops and $F=-kx$ is largest.
 Q|The mass of a simple pendulum bob is doubled. The period:|doubles|increases by $\sqrt2$|stays the same|halves|2|$T=2\pi\sqrt{L/g}$ is independent of mass.
 Q|A 0.5 kg block on a spring ($k=50$ N/m) oscillates with amplitude 0.2 m. Its maximum speed is:|0.2 m/s|1 m/s|2 m/s|10 m/s|2|$\omega=\sqrt{50/0.5}=10$, so $v_{max}=A\omega=2$ m/s.
-F|A 0.5 kg block on a frictionless table is attached to a spring ($k=50$ N/m) and oscillates with amplitude 0.2 m.
-P|(a)|Find the period.|2|$T=2\pi\sqrt{\frac{0.5}{50}}=0.63$ s.
-P|(b)|Find the maximum speed.|2|$v_{max}=A\omega=0.2(10)=2$ m/s.
-P|(c)|Find the total mechanical energy.|1|$E=\tfrac12kA^2=\tfrac12(50)(0.04)=1$ J.
 #P1:7
 Q|What is the gauge pressure 5 m below the surface of water ($\rho=1000$, $g=10$)?|5000 Pa|50 000 Pa|100 000 Pa|150 000 Pa|1|$\rho gh=1000(10)(5)=50\,000$ Pa.
 Q|An object floats with 30% of its volume above the water. Its density is:|300 kg/m³|700 kg/m³|1000 kg/m³|1300 kg/m³|1|70% submerged means $\rho=0.7(1000)$.
 Q|Water flows through a pipe whose area narrows to $\tfrac14$ of its original value. The speed becomes:|the same|2 times|4 times|16 times|2|$A_1v_1=A_2v_2$.
 Q|Water flows steadily through a horizontal pipe that narrows. In the narrow part, the pressure is:|higher|the same|lower|zero|2|Faster flow means lower pressure (Bernoulli).
-F|A 0.2 kg block of volume $4\times10^{-4}$ m³ is held fully submerged in water ($\rho=1000$) by a string tied to the bottom. Use $g=10$.
-P|(a)|Find the buoyant force.|2|$F_b=\rho Vg=1000(4\times10^{-4})(10)=4$ N.
-P|(b)|Find the tension in the string.|2|$T=F_b-mg=4-2=2$ N.
-P|(c)|Find the block's acceleration right after the string is cut.|1|$a=\frac{4-2}{0.2}=10\,\text{m/s}^2$ upward.`;function bankOf(k){const o={mcq:[],frq:[]};let u=0,cur;BANK.split('\n').forEach(l=>{if(l[0]=='#')u=l.slice(1)==k;else if(u){const p=l.split('|');if(p[0]=='Q')o.mcq.push({q:p[1],c:p.slice(2,6),a:+p[6],w:p[7]});else if(p[0]=='F'){cur={t:p[1],p:[]};o.frq.push(cur)}else if(p[0]=='P')cur.p.push({l:p[1],q:p[2],pts:+p[3],r:p[4]})}});return o.mcq.length?o:null}
+#P2:0
+Q|An ideal gas in a rigid container has its absolute temperature doubled. Its pressure:|halves|stays the same|doubles|quadruples|2|At constant $V$, $P\propto T$.
+Q|A gas expands at a constant $2\times10^5$ Pa from $0.001$ m³ to $0.003$ m³. The work done by the gas is:|100 J|200 J|400 J|800 J|2|$W=P\Delta V=(2\times10^5)(0.002)=400$ J.
+Q|An ideal gas is compressed adiabatically. Its temperature:|increases|decreases|stays the same|cannot be determined|0|$Q=0$ and $W>0$ on the gas, so $\Delta U>0$.
+Q|A heat engine absorbs 800 J from a hot reservoir and exhausts 500 J. Its efficiency is about:|20%|38%|63%|100%|1|$e=\frac{W}{Q_H}=\frac{300}{800}=37.5\%$.
+F|A sample of 0.5 mol of ideal gas is at 300 K and $1.0\times10^5$ Pa. It is heated at constant volume to 600 K. Use $R=8.3$ J/mol K.
+P|(a)|Find the final pressure.|1|$P\propto T$, so $P=2.0\times10^5$ Pa.
+P|(b)|Find the volume of the gas.|2|$V=\frac{nRT}{P}=\frac{0.5(8.3)(300)}{10^5}=0.0125$ m³.
+P|(c)|Find the work done by the gas and the heat added.|2|$W=0$ (no volume change); $Q=\Delta U=\tfrac32nR\Delta T=1.5(0.5)(8.3)(300)=1870$ J.
+#P2:1
+Q|The distance between two point charges is tripled. The electric force between them becomes:|3 times larger|$\tfrac13$ as large|9 times larger|$\tfrac19$ as large|3|$F\propto\frac1{r^2}$.
+Q|Two equal positive charges $q$ are separated by $d$. The electric field at the midpoint is:|zero|$\frac{kq}{d^2}$|$\frac{2kq}{d^2}$|$\frac{8kq}{d^2}$|0|The two fields have equal magnitudes and opposite directions.
+Q|An electron starts from rest and accelerates through 100 V. Its kinetic energy gain is:|$1.6\times10^{-19}$ J|$1.6\times10^{-17}$ J|$1.6\times10^{-15}$ J|100 J|1|$K=eV=(1.6\times10^{-19})(100)$.
+Q|A 4 μF capacitor is charged to 10 V. The stored energy is:|$2\times10^{-5}$ J|$2\times10^{-4}$ J|$4\times10^{-4}$ J|$4\times10^{-5}$ J|1|$U=\tfrac12CV^2=\tfrac12(4\times10^{-6})(100)$.
+F|A $+2\ \mu$C charge is at $x=0$ and a $-2\ \mu$C charge is at $x=0.4$ m. Use $k=9\times10^9$ N m²/C².
+P|(a)|Find the electric field at the midpoint $x=0.2$ m.|2|Each charge gives $\frac{kq}{r^2}=4.5\times10^5$ N/C toward the negative charge, so $E=9\times10^5$ N/C in $+x$.
+P|(b)|Find the electric potential at the midpoint.|1|$V=\frac{kq}{r}-\frac{kq}{r}=0$.
+P|(c)|How much work is needed to bring a $+1$ nC charge from far away to the midpoint? Does a force still act on it?|2|$W=qV=0$, but the field is nonzero, so the charge still feels a force.
+#P2:2
+Q|A 12 V battery is connected across 6 Ω and 3 Ω resistors in parallel. The battery current is:|2 A|4 A|6 A|12 A|2|$R_{eq}=2\ \Omega$, so $I=6$ A.
+Q|Resistors of 4 Ω and 12 Ω are in parallel. The equivalent resistance is:|3 Ω|8 Ω|12 Ω|16 Ω|0|$\frac1R=\frac14+\frac1{12}=\frac13$.
+Q|A 60 W bulb operates at 120 V. The current is:|0.5 A|2 A|7.2 A|60 A|0|$I=\frac PV=0.5$ A.
+Q|To measure the current through a resistor, an ammeter is placed:|in series with it|in parallel with it|across the battery|anywhere in the circuit|0|The same current must flow through the meter.
+F|A 12 V battery is connected to a 4 Ω resistor in series with a parallel pair of 6 Ω and 12 Ω resistors.
+P|(a)|Find the equivalent resistance of the circuit.|2|Parallel pair: $\frac{6(12)}{18}=4\ \Omega$; total $=8\ \Omega$.
+P|(b)|Find the current in the battery.|1|$I=\frac{12}{8}=1.5$ A.
+P|(c)|Find the current in the 12 Ω resistor.|2|Parallel voltage $=1.5(4)=6$ V, so $I=\frac{6}{12}=0.5$ A.
+#P2:3
+Q|A proton moves parallel to a uniform magnetic field. The magnetic force on it is:|zero|maximum|toward the field|perpendicular to the field|0|$F=qvB\sin\theta$ and $\theta=0$.
+Q|A charged particle moves in a circle in a magnetic field. If its speed doubles, the radius:|halves|stays the same|doubles|quadruples|2|$r=\frac{mv}{qB}$.
+Q|A 0.5 m wire carries 4 A perpendicular to a 0.2 T field. The force is:|0.1 N|0.4 N|1.6 N|4 N|1|$F=ILB=(4)(0.5)(0.2)$.
+Q|Magnetic flux through a loop changes from 0.2 Wb to 0.6 Wb in 0.1 s. The average emf is:|0.4 V|2 V|4 V|40 V|2|$\varepsilon=\frac{\Delta\Phi}{\Delta t}=\frac{0.4}{0.1}$.
+F|A 0.4 m conducting rod slides at 5 m/s along rails in a 0.3 T field perpendicular to the plane. The circuit has total resistance 2 Ω.
+P|(a)|Find the emf.|2|$\varepsilon=BLv=0.3(0.4)(5)=0.6$ V.
+P|(b)|Find the current.|1|$I=\frac{0.6}{2}=0.3$ A.
+P|(c)|Find the force needed to keep the rod moving at constant speed.|2|$F=BIL=0.3(0.3)(0.4)=0.036$ N.
+#P2:4
+Q|Light travels from air into glass ($n=1.5$). Its speed in the glass is:|$1.5\times10^8$ m/s|$2\times10^8$ m/s|$3\times10^8$ m/s|$4.5\times10^8$ m/s|1|$v=\frac cn=2\times10^8$ m/s.
+Q|Total internal reflection can occur when light:|goes from low $n$ to high $n$|goes from high $n$ to low $n$ beyond the critical angle|strikes perpendicular to the surface|goes between media of equal $n$|1|It requires $n_1>n_2$ and $\theta>\theta_c$.
+Q|A converging lens ($f=10$ cm) has an object 30 cm away. The image distance is:|7.5 cm|15 cm|30 cm|45 cm|1|$\frac1{s'}=\frac1{10}-\frac1{30}$.
+Q|An object is 5 cm from a converging lens with $f=10$ cm. The image is:|real, inverted, smaller|real, inverted, larger|virtual, upright, larger|virtual, upright, smaller|2|$s<f$, so the image is virtual, upright and magnified.
+F|A ray in air strikes a flat glass slab ($n=1.5$) at 40° from the normal.
+P|(a)|Find the angle of refraction.|2|$\sin\theta_2=\frac{\sin40°}{1.5}=0.43$, so $\theta_2=25°$.
+P|(b)|Find the light's speed in the glass.|1|$v=\frac{3\times10^8}{1.5}=2\times10^8$ m/s.
+P|(c)|The slab has parallel faces. At what angle does the ray exit? Explain.|2|40°: the second refraction reverses the first, since the internal angle equals 25° at the parallel face.
+#P2:5
+Q|A sound wave has frequency 440 Hz and speed 340 m/s. Its wavelength is about:|0.77 m|1.3 m|150 m|1000 m|0|$\lambda=\frac vf$.
+Q|A string of length $L$ is fixed at both ends. The fundamental standing wave has wavelength:|$\frac L2$|$L$|$2L$|$4L$|2|One half-wavelength fits on the string.
+Q|In a double-slit experiment the wavelength is doubled. The fringe spacing:|halves|stays the same|doubles|quadruples|2|$\Delta y=\frac{\lambda L}{d}$.
+Q|A sound source moves toward a stationary observer. The observed frequency is:|lower than emitted|the same|higher than emitted|zero|2|The Doppler effect compresses the wavelengths.
+F|Light of wavelength 600 nm passes through two slits 0.1 mm apart onto a screen 2.0 m away.
+P|(a)|Find the fringe spacing.|2|$\Delta y=\frac{\lambda L}{d}=\frac{(6\times10^{-7})(2)}{10^{-4}}=0.012$ m.
+P|(b)|Find the distance from the central maximum to the third bright fringe.|1|$3(0.012)=0.036$ m.
+P|(c)|Green light (500 nm) replaces the red. What happens to the spacing?|2|It shrinks to $0.010$ m, since $\Delta y\propto\lambda$.
+#P2:6
+Q|A photon of wavelength 620 nm has energy about:|1.0 eV|2.0 eV|3.1 eV|620 eV|1|$E=\frac{1240}{620}=2.0$ eV.
+Q|Light above the threshold frequency shines on a metal. Increasing its intensity increases:|the maximum kinetic energy of electrons|the number of electrons emitted per second|the threshold frequency|the work function|1|Intensity sets the photon rate, not the photon energy.
+Q|A sample has a half-life of 4 days. How much of an 80 g sample remains after 12 days?|40 g|20 g|10 g|5 g|2|Three half-lives: $\frac{80}{8}=10$ g.
+Q|The de Broglie wavelength of a particle increases when its:|momentum decreases|charge increases|mass increases at the same speed|energy increases|0|$\lambda=\frac hp$.
+F|Light of wavelength 400 nm strikes a metal with work function 2.0 eV. Use $hc=1240$ eV nm.
+P|(a)|Find the photon energy.|1|$E=\frac{1240}{400}=3.1$ eV.
+P|(b)|Find the maximum kinetic energy of the emitted electrons.|2|$K_{max}=3.1-2.0=1.1$ eV.
+P|(c)|Find the stopping potential.|1|$V_s=\frac{K_{max}}{e}=1.1$ V.
+P|(d)|The light's frequency is halved. Are electrons still emitted?|1|No: the photon energy 1.55 eV is below the 2.0 eV work function.
+#CM:0
+Q|A particle's position is $x=t^3-3t^2$ (m). Its velocity at $t=2$ s is:|0|6 m/s|12 m/s|$-12$ m/s|0|$v=3t^2-6t=12-12=0$.
+Q|A particle has $a=6t$ and $v(0)=2$ m/s. Its velocity at $t=2$ s is:|12 m/s|14 m/s|16 m/s|26 m/s|1|$v=2+3t^2=14$ m/s.
+Q|A particle has $v=4-2t$ (m/s). Its displacement from $t=0$ to $t=4$ s is:|$-8$ m|0|8 m|16 m|1|$\int_0^4(4-2t)dt=16-16=0$.
+Q|A particle has $\vec r=(3t)\hat\imath+(4t-5t^2)\hat\jmath$. Its speed at $t=0$ is:|3 m/s|4 m/s|5 m/s|7 m/s|2|$\vec v(0)=(3,4)$, so $v=5$ m/s.
+F|A particle moves along the $x$-axis with $a(t)=12t-6$ (m/s²), starting at rest at $x=0$ at $t=0$.
+P|(a)|Find $v(t)$.|2|$v=\int a\,dt=6t^2-6t$.
+P|(b)|At what times is the particle momentarily at rest?|1|$6t(t-1)=0$, so $t=0$ and $t=1$ s.
+P|(c)|Find the position at $t=2$ s.|2|$x=2t^3-3t^2=16-12=4$ m.
+#CM:1
+Q|A 2 kg object starts from rest under $F=6t$ (N). Its speed at $t=2$ s is:|3 m/s|6 m/s|12 m/s|24 m/s|1|$v=\frac1m\int6t\,dt=1.5t^2=6$ m/s.
+Q|A falling object feels drag $-bv$. With $m=2$ kg, $b=4$ kg/s, $g=10$, the terminal speed is:|2 m/s|5 m/s|8 m/s|20 m/s|1|$v_t=\frac{mg}{b}=5$ m/s.
+Q|An Atwood machine has masses 3 kg and 1 kg ($g=10$). The acceleration is:|2.5 m/s²|5 m/s²|7.5 m/s²|10 m/s²|1|$a=\frac{(3-1)(10)}{4}=5$ m/s².
+Q|A mass moves in a horizontal circle on a string. Its speed doubles at the same radius. The tension:|doubles|quadruples|halves|stays the same|1|$T=\frac{mv^2}{r}$.
+F|A 2 kg object falls from rest with drag force $-bv$, $b=4$ kg/s. Use $g=10$.
+P|(a)|Write Newton's second law for the object.|2|$m\frac{dv}{dt}=mg-bv$ (downward positive).
+P|(b)|Find the terminal speed.|1|Set $\frac{dv}{dt}=0$: $v_t=\frac{mg}{b}=5$ m/s.
+P|(c)|Solve for $v(t)$ and find $v$ at $t=0.5$ s.|2|$v=5(1-e^{-2t})$, so $v(0.5)=5(1-e^{-1})=3.2$ m/s.
+#CM:2
+Q|A force $F=4x$ (N) acts from $x=0$ to $x=3$ m. The work done is:|6 J|12 J|18 J|36 J|2|$\int_0^34x\,dx=2x^2=18$ J.
+Q|A potential energy is $U=x^2-6x$ (J). The equilibrium position is:|1 m|2 m|3 m|6 m|2|$\frac{dU}{dx}=2x-6=0$.
+Q|A 10 N force acts along a 3 m/s velocity. The power is:|3 W|13 W|30 W|300 W|2|$P=Fv$.
+Q|A particle has $U=3x^2$. The force at $x=2$ m is:|$-12$ N|$-6$ N|6 N|12 N|0|$F=-\frac{dU}{dx}=-6x=-12$ N.
+F|A 2 kg particle starts from rest at $x=0$ and is acted on by $F=6x$ (N) along $+x$.
+P|(a)|Find the work done from $x=0$ to $x=2$ m.|2|$W=\int_0^26x\,dx=3x^2\big|_0^2=12$ J.
+P|(b)|Find the speed at $x=2$ m.|2|$12=\tfrac12(2)v^2$, so $v=3.5$ m/s.
+P|(c)|Find the potential energy function, with $U(0)=0$, and $U(2)$.|1|$U=-3x^2$, so $U(2)=-12$ J.
+#CM:3
+Q|A force $F=4t$ (N) acts for 3 s. The impulse is:|6 N s|12 N s|18 N s|36 N s|2|$\int_0^34t\,dt=18$ N s.
+Q|A rod on $[0,L]$ has linear density $\lambda=kx$. Its center of mass is at:|$\frac L2$|$\frac{2L}{3}$|$\frac{3L}{4}$|$L$|1|$x_{cm}=\frac{\int kx^2dx}{\int kx\,dx}=\frac{2L}{3}$.
+Q|A 2 kg mass at 3 m/s hits a 1 kg mass at rest elastically. The 1 kg mass leaves at:|2 m/s|3 m/s|4 m/s|6 m/s|2|$v_2'=\frac{2m_1}{m_1+m_2}v_1=4$ m/s.
+Q|A 6 kg object at rest explodes into 2 kg moving at 9 m/s and 4 kg. The speed of the 4 kg piece is:|2.25 m/s|4.5 m/s|9 m/s|18 m/s|1|$0=2(9)-4v$.
+F|A 1 kg particle moving at 4 m/s along $+x$ collides with a 3 kg particle at rest. They stick together.
+P|(a)|Find the final velocity.|2|$v=\frac{1(4)}{4}=1$ m/s.
+P|(b)|Find the kinetic energy lost.|2|$8-\tfrac12(4)(1)=6$ J.
+P|(c)|Find the impulse on the 3 kg particle.|1|$J=3(1)=3$ N s.
+#CM:4
+Q|A uniform rod ($M=3$ kg, $L=2$ m) rotates about one end. $I$ is:|1 kg m²|2 kg m²|4 kg m²|8 kg m²|2|$I=\frac{ML^2}{3}=4$.
+Q|A net torque of 8 N m acts on $I=4$ kg m². The angular acceleration is:|0.5 rad/s²|2 rad/s²|4 rad/s²|32 rad/s²|1|$\alpha=\frac\tau I$.
+Q|A solid disc rolls without slipping. The fraction of its kinetic energy that is translational is:|$\frac13$|$\frac12$|$\frac23$|$\frac34$|2|$\frac{\tfrac12Mv^2}{\tfrac34Mv^2}=\frac23$.
+Q|A 2 kg particle moves at 4 m/s perpendicular to $\vec r$, $r=3$ m. Its angular momentum is:|8 kg m²/s|12 kg m²/s|24 kg m²/s|96 kg m²/s|2|$L=mvr=24$.
+F|A uniform rod ($M=3$ kg, $L=2$ m) is hinged at one end and released from rest in a horizontal position. Use $g=10$.
+P|(a)|Find the torque on the rod just after release.|2|$\tau=Mg\frac L2=30$ N m.
+P|(b)|Find the angular acceleration.|2|$\alpha=\frac{\tau}{I}=\frac{30}{4}=7.5$ rad/s².
+P|(c)|Find the angular speed when the rod is vertical.|2|$Mg\frac L2=\tfrac12I\omega^2\Rightarrow30=2\omega^2$, so $\omega=3.9$ rad/s.
+#CM:5
+Q|At $r=3R$ from the center of a planet, gravitational field strength equals:|$\frac g3$|$\frac g6$|$\frac g9$|$3g$|2|$g\propto\frac1{r^2}$.
+Q|A satellite's circular orbit radius is quadrupled. Its orbital speed:|halves|doubles|quadruples|is unchanged|0|$v=\sqrt{\frac{GM}{r}}$.
+Q|Compared with circular-orbit speed at a planet's surface, escape speed is larger by a factor of:|$\frac1{\sqrt2}$|1|$\sqrt2$|2|2|$v_{esc}=\sqrt{\frac{2GM}{R}}$.
+Q|A planet on an elliptical orbit moves fastest at:|perihelion|aphelion|the semi-minor axis|a constant rate|0|Angular momentum conservation gives larger $v$ at smaller $r$.
+F|A satellite of mass $m$ orbits a planet of mass $M$ in a circle of radius $r$.
+P|(a)|Find its orbital speed.|2|$\frac{GMm}{r^2}=\frac{mv^2}{r}\Rightarrow v=\sqrt{\frac{GM}{r}}$.
+P|(b)|Find its period.|2|$T=\frac{2\pi r}{v}=2\pi\sqrt{\frac{r^3}{GM}}$.
+P|(c)|Find its total mechanical energy.|1|$E=-\frac{GMm}{2r}$.
+#CM:6
+Q|A particle has $x=0.2\cos(10t)$ (m). Its maximum speed is:|0.2 m/s|2 m/s|20 m/s|200 m/s|1|$v_{max}=A\omega=2$ m/s.
+Q|The mass on a spring is doubled. The period is multiplied by:|2|$\sqrt2$|$\frac1{\sqrt2}$|$\frac12$|1|$T\propto\sqrt m$.
+Q|A damped oscillator has $\omega_0=10$ rad/s and $\frac b{2m}=6\ \text{s}^{-1}$. The damped angular frequency is:|4 rad/s|8 rad/s|10 rad/s|12 rad/s|1|$\omega'=\sqrt{100-36}=8$ rad/s.
+Q|A uniform rod of length $L$ pivots at one end and swings as a physical pendulum. Its period is:|$2\pi\sqrt{\frac Lg}$|$2\pi\sqrt{\frac{2L}{3g}}$|$2\pi\sqrt{\frac{L}{2g}}$|$2\pi\sqrt{\frac{3L}{2g}}$|1|$T=2\pi\sqrt{\frac{I}{Mgd}}$ with $I=\frac{ML^2}{3}$, $d=\frac L2$.
+F|A 0.5 kg block on a frictionless table is attached to a spring ($k=200$ N/m) and oscillates with amplitude 0.1 m, starting at $x=+A$ at $t=0$.
+P|(a)|Find the angular frequency.|1|$\omega=\sqrt{\frac km}=20$ rad/s.
+P|(b)|Write $x(t)$.|2|$x=0.1\cos(20t)$ m.
+P|(c)|Find the maximum speed and maximum acceleration.|2|$v_{max}=A\omega=2$ m/s; $a_{max}=A\omega^2=40$ m/s².
+#CE:0
+Q|A solid sphere of radius $R$ holds uniform charge $Q$. At $r=\frac R2$ the field compared with the surface field is:|$\frac14$|$\frac12$|equal|twice|1|Inside, $E=\frac{kQr}{R^3}$, which is half the surface value at $r=\frac R2$.
+Q|The distance from an infinite line of charge is doubled. The field:|halves|quarters|doubles|is unchanged|0|$E=\frac{\lambda}{2\pi\varepsilon_0r}$.
+Q|A closed surface encloses $+3$ nC and $-1$ nC. The net flux is about:|113 N m²/C|226 N m²/C|339 N m²/C|zero|1|$\Phi=\frac{2\times10^{-9}}{8.85\times10^{-12}}$.
+Q|A neutral conducting shell surrounds an empty cavity containing no charge. The field in the cavity is:|zero|uniform and nonzero|radial|infinite|0|By Gauss's law and conductor equilibrium, $E=0$.
+F|A solid insulating sphere of radius $R=0.1$ m carries a total charge $Q=5$ nC uniformly distributed through its volume.
+P|(a)|Use Gauss's law to find $E$ for $r>R$.|2|$E(4\pi r^2)=\frac{Q}{\varepsilon_0}\Rightarrow E=\frac{kQ}{r^2}$.
+P|(b)|Find $E$ at $r=0.05$ m.|2|$E=\frac{kQr}{R^3}=\frac{(9\times10^9)(5\times10^{-9})(0.05)}{10^{-3}}=2250$ N/C.
+P|(c)|Describe how $E$ varies with $r$.|1|It rises linearly from 0 to $r=R$, then falls as $\frac1{r^2}$.
+#CE:1
+Q|A 2 nC point charge. The potential 0.3 m away is:|6 V|60 V|180 V|600 V|1|$V=\frac{kq}{r}=60$ V.
+Q|A potential is $V=5x^2$ (V). The field $E_x$ at $x=2$ m is:|$-20$ V/m|$-10$ V/m|10 V/m|20 V/m|0|$E_x=-\frac{dV}{dx}=-10x$.
+Q|A charge is moved between two points on the same equipotential. The work done by the field is:|zero|positive|negative|$qE$|0|$W=-q\Delta V=0$.
+Q|Two charges $+2$ nC and $+3$ nC are 0.3 m apart. Their potential energy is:|$6\times10^{-8}$ J|$1.8\times10^{-7}$ J|$5.4\times10^{-7}$ J|zero|1|$U=\frac{kq_1q_2}{r}$.
+F|A ring of radius $R=0.3$ m carries $Q=2$ nC uniformly.
+P|(a)|Find $V$ on the axis at $z=0.4$ m.|2|$V=\frac{kQ}{\sqrt{z^2+R^2}}=\frac{18}{0.5}=36$ V.
+P|(b)|Use $E_z=-\frac{dV}{dz}$ to find $E_z$ there.|2|$E_z=\frac{kQz}{(z^2+R^2)^{3/2}}=\frac{18(0.4)}{0.125}=57.6$ N/C.
+P|(c)|Find the work needed to bring a 1 nC charge from infinity to that point.|1|$W=qV=36$ nJ.
+#CE:2
+Q|The plate separation of a parallel-plate capacitor is doubled. The capacitance:|halves|stays the same|doubles|quadruples|0|$C\propto\frac1d$.
+Q|2 μF and 4 μF capacitors are in series. The equivalent capacitance is:|0.67 μF|1.33 μF|3 μF|6 μF|1|$\frac1C=\frac12+\frac14$.
+Q|A charged capacitor is disconnected from its battery and a dielectric is inserted. The voltage:|decreases|increases|stays the same|becomes zero|0|$Q$ is fixed and $C$ grows, so $V=\frac QC$ falls.
+Q|The electric field in a region doubles. The energy density $\tfrac12\varepsilon_0E^2$:|doubles|quadruples|halves|is unchanged|1|$u\propto E^2$.
+F|A 10 μF capacitor is charged by a 12 V battery, then disconnected. A dielectric with $\kappa=2$ fills the gap.
+P|(a)|Find the initial charge and energy.|2|$Q=120$ μC; $U=\tfrac12CV^2=7.2\times10^{-4}$ J.
+P|(b)|Find the new capacitance and voltage.|2|$C=20$ μF; $V=\frac{Q}{C}=6$ V.
+P|(c)|Find the new stored energy and explain the change.|1|$U=\frac{Q^2}{2C}=3.6\times10^{-4}$ J; half the energy goes into pulling the dielectric in.
+#CE:3
+Q|An RC circuit has $R=10$ kΩ and $C=100$ μF. The time constant is:|0.1 s|1 s|10 s|1000 s|1|$\tau=RC=1$ s.
+Q|A capacitor discharges through a resistor. After one time constant, the charge is about:|37% of the initial|50%|63%|100%|0|$e^{-1}=0.37$.
+Q|The electric field in a wire doubles. The current density:|halves|stays the same|doubles|quadruples|2|$J=\sigma E$.
+Q|A 12 V battery drives 2 Ω and 4 Ω in series. The current is:|1 A|2 A|3 A|6 A|1|$I=\frac{12}{6}$.
+F|A 12 V battery, a 10 kΩ resistor and an uncharged 100 μF capacitor are connected in series at $t=0$.
+P|(a)|Find the current just after the switch closes.|1|$I_0=\frac{12}{10^4}=1.2$ mA.
+P|(b)|Write the capacitor charge as a function of time.|2|$q=CV\left(1-e^{-t/RC}\right)=1.2\times10^{-3}\left(1-e^{-t}\right)$ C.
+P|(c)|Find the capacitor voltage at $t=2$ s.|2|$V_C=12(1-e^{-2})=10.4$ V.
+#CE:4
+Q|In a velocity selector $E=10^5$ V/m and $B=0.5$ T. The speed that passes straight through is:|$5\times10^4$ m/s|$2\times10^5$ m/s|$5\times10^5$ m/s|$2\times10^6$ m/s|1|$v=\frac EB$.
+Q|The field 5 cm from a long wire carrying 10 A is:|$4\times10^{-6}$ T|$4\times10^{-5}$ T|$4\times10^{-4}$ T|$4\times10^{-3}$ T|1|$B=\frac{\mu_0I}{2\pi r}$.
+Q|A solenoid has 1000 turns per meter and carries 2 A. The interior field is about:|$2.5\times10^{-4}$ T|$2.5\times10^{-3}$ T|$2.5\times10^{-2}$ T|2.5 T|1|$B=\mu_0nI$.
+Q|Inside a long wire of radius $R$ with uniform current, the field at $r=\frac R2$ compared with the surface is:|half|equal|twice|zero|0|$B\propto r$ inside.
+F|A long straight wire of radius $R$ carries a uniform current $I$ along its length.
+P|(a)|Use Ampère's law to find $B$ for $r>R$.|2|$B(2\pi r)=\mu_0I\Rightarrow B=\frac{\mu_0I}{2\pi r}$.
+P|(b)|Find $B$ for $r<R$.|2|$I_{enc}=I\frac{r^2}{R^2}$, so $B=\frac{\mu_0Ir}{2\pi R^2}$.
+P|(c)|Describe $B(r)$.|1|It rises linearly to a maximum at $r=R$, then falls as $\frac1r$.
+#CE:5
+Q|$B=0.2t$ (T) passes through a loop of area 0.05 m². The magnitude of the emf is:|0.001 V|0.01 V|0.1 V|0.2 V|1|$\varepsilon=A\frac{dB}{dt}=0.05(0.2)$.
+Q|An inductor of 0.2 H has $\frac{dI}{dt}=4$ A/s. The emf magnitude is:|0.05 V|0.8 V|4 V|20 V|1|$\varepsilon=L\frac{dI}{dt}$.
+Q|An RL circuit has $L=0.5$ H and $R=10\ \Omega$. The time constant is:|0.05 s|0.5 s|5 s|20 s|0|$\tau=\frac LR$.
+Q|An inductor of 0.5 H carries 2 A. The stored energy is:|0.5 J|1 J|2 J|4 J|1|$U=\tfrac12LI^2$.
+F|A square loop of side 0.2 m and resistance 4 Ω lies perpendicular to $B=0.5\sin(100t)$ (T).
+P|(a)|Write the flux through the loop.|1|$\Phi=BA=0.02\sin(100t)$ Wb.
+P|(b)|Find the emf and its maximum value.|2|$\varepsilon=-\frac{d\Phi}{dt}=-2\cos(100t)$ V; maximum 2 V.
+P|(c)|Find the maximum current and explain the minus sign.|2|$I_{max}=\frac24=0.5$ A; Lenz's law: the induced current opposes the change in flux.
+#P1:0
+Q|A student records a cart's position. t (s): 0, 1, 2, 3, 4. x (m): 0, 1, 4, 9, 16. Which statement best describes the motion?|constant velocity of 4 m/s|constant acceleration of 1 m/s²|constant acceleration of 2 m/s²|constant acceleration of 4 m/s²|2|The data fit $x=t^2=\tfrac12at^2$, so $a=2$ m/s².|{"t":"table","head":["t (s)","x (m)"],"rows":[["0","0"],["1","1"],["2","4"],["3","9"],["4","16"]],"c":"Position of the cart"}
+Q|A ball is launched from level ground at 25 m/s and 37° above horizontal ($g=10$, $\sin37°=0.6$, $\cos37°=0.8$). Which gives its time in the air and horizontal range?|1.5 s, 30 m|3 s, 60 m|3 s, 75 m|5 s, 100 m|1|$v_y=15$, so $t=\frac{2(15)}{10}=3$ s; $v_x=20$, so $R=60$ m.
+#P1:1
+Q|A 3 kg block on a frictionless table is tied by a light string over a pulley to a hanging 2 kg block ($g=10$). The tension in the string is:|8 N|12 N|20 N|30 N|1|$a=\frac{20}{5}=4$ m/s², and $T=m_{table}a=3(4)=12$ N.
+Q|A student pulls a cart with several known forces and measures acceleration. F (N): 1, 2, 3, 4. a (m/s²): 0.9, 2.1, 3.0, 3.9. The slope of an $a$ vs $F$ graph indicates a cart mass closest to:|0.25 kg|1 kg|4 kg|10 kg|1|Slope $=\frac1m\approx1$ kg⁻¹, so $m\approx1$ kg.|{"t":"table","head":["F (N)","a (m/s²)"],"rows":[["1","0.9"],["2","2.1"],["3","3.0"],["4","3.9"]]}
+#P1:2
+Q|The force on an object along its displacement is 10 N from 0 to 2 m, then decreases linearly to 0 at 6 m. The total work from 0 to 6 m is:|20 J|40 J|60 J|80 J|1|$10(2)+\tfrac12(4)(10)=20+20=40$ J.|{"t":"graph","xl":"x (m)","yl":"F (N)","pts":[[0,10],[2,10],[6,0]],"xmax":6,"ymax":10}
+Q|A 0.5 kg block slides from rest down a frictionless ramp from height 2 m onto a spring ($k=200$ N/m, $g=10$). Maximum compression is closest to:|0.10 m|0.22 m|0.32 m|0.50 m|2|$mgh=\tfrac12kx^2\Rightarrow x=\sqrt{\frac{2(0.5)(10)(2)}{200}}=0.32$ m.
+#P1:3
+Q|Cart A (2 kg) moves at $+3$ m/s toward cart B (1 kg) moving at $-2$ m/s. They stick together. The final velocity is:|0.33 m/s|1.0 m/s|1.33 m/s|2.5 m/s|2|$p=6-2=4$ kg m/s, so $v=\frac43$ m/s.
+Q|Before a collision, a 0.5 kg cart moves at 4 m/s toward a 0.5 kg cart at rest. After, the carts move at 1 m/s and 3 m/s in the same direction. Which is true?|It is elastic: $p$ and $K$ are both conserved|Momentum is conserved and kinetic energy decreased|Momentum is not conserved|Kinetic energy increased|1|$p$: $2\to2$. $K$: $4\to2.5$ J.|{"t":"table","head":["Cart","Mass (kg)","v before (m/s)","v after (m/s)"],"rows":[["1","0.5","4","1"],["2","0.5","0","3"]]}
+#P1:4
+Q|A 60 kg child sits 1.5 m from the pivot of a balanced seesaw. A 40 kg child must sit how far from the pivot on the other side?|1.0 m|2.25 m|3.0 m|4.0 m|1|$60(1.5)=40x\Rightarrow x=2.25$ m.
+Q|A wheel's angular velocity is measured: t (s): 0, 2, 4. $\omega$ (rad/s): 2, 10, 18. Its angular displacement from 0 to 4 s is:|20 rad|32 rad|40 rad|72 rad|2|$\alpha=4$ rad/s²; $\Delta\theta=2(4)+\tfrac12(4)(16)=40$ rad.|{"t":"table","head":["t (s)","ω (rad/s)"],"rows":[["0","2"],["2","10"],["4","18"]]}
+#P1:5
+Q|A solid disk ($I=\tfrac12MR^2$) has mass 2 kg and radius 0.5 m and spins at 4 rad/s. Its rotational kinetic energy is:|1 J|2 J|4 J|8 J|1|$I=0.25$ kg m², $K=\tfrac12(0.25)(16)=2$ J.
+Q|A student on a rotating stool holds two 2 kg masses 0.8 m from the axis. Total $I=6$ kg m², $\omega=2$ rad/s. She pulls the masses to 0.2 m. Her new angular speed is closest to:|2.0 rad/s|3.3 rad/s|6.0 rad/s|10 rad/s|1|Masses' $I$ drops from 2.56 to 0.16, so $I=3.6$; $\omega=\frac{12}{3.6}=3.3$ rad/s.
+#P1:6
+Q|A block on a spring oscillates with amplitude 0.2 m and completes 5 cycles in 10 s. Its maximum speed is closest to:|0.2 m/s|0.63 m/s|1.3 m/s|2.0 m/s|1|$T=2$ s, $\omega=\pi$, $v_{max}=A\omega=0.63$ m/s.
+Q|A pendulum's period is measured for lengths 0.25, 1.0, 2.25 m, giving 1.0, 2.0, 3.0 s. Which graph is a straight line?|$T$ vs $L$|$T^2$ vs $L$|$T$ vs $L^2$|$\frac1T$ vs $L$|1|$T^2=\frac{4\pi^2}{g}L$.|{"t":"table","head":["L (m)","T (s)"],"rows":[["0.25","1.0"],["1.0","2.0"],["2.25","3.0"]]}
+#P1:7
+Q|A hydraulic lift has a small piston of area 0.01 m² and a large piston of area 0.5 m². A 50 N force on the small piston can support what force on the large one?|50 N|500 N|2500 N|25 000 N|2|Pressure is equal: $F_2=50\frac{0.5}{0.01}=2500$ N.
+Q|A wooden block (600 kg/m³, volume 0.01 m³) floats in water (1000 kg/m³). The submerged volume is:|0.004 m³|0.006 m³|0.010 m³|0.001 m³|1|Floating: $\rho_bV=\rho_wV_{sub}\Rightarrow V_{sub}=0.006$ m³.
+#P2:0
+Q|A gas absorbs 500 J of heat while doing 200 J of work on its surroundings. Its internal energy:|increases by 700 J|increases by 300 J|decreases by 300 J|increases by 200 J|1|$\Delta U=Q-W_{by}=500-200=300$ J.
+Q|A heat engine's PV cycle runs clockwise and encloses an area equal to 150 J. It absorbs 600 J from the hot reservoir each cycle. Heat exhausted per cycle is:|150 J|450 J|600 J|750 J|1|$W=150$ J, so $Q_C=Q_H-W=450$ J (efficiency 25%).
+Q|A sealed 2.0 L container holds ideal gas at 300 K and $1.0\times10^5$ Pa. It is heated to 450 K. The final pressure is:|$0.67\times10^5$ Pa|$1.0\times10^5$ Pa|$1.5\times10^5$ Pa|$2.25\times10^5$ Pa|2|$P\propto T$ at constant volume.
+#P2:1
+Q|A $+4\ \mu$C charge sits at $x=0$ and a $-1\ \mu$C charge at $x=0.6$ m. On the $x$-axis, the net electric field is zero at:|0.2 m|0.4 m|1.2 m|1.8 m|2|Zero lies outside, nearer the smaller charge: $\frac{4}{(0.6+d)^2}=\frac{1}{d^2}\Rightarrow d=0.6$, so $x=1.2$ m.
+Q|Points A and B lie on a uniform field line. Potential is 10 V at A and 40 V at B. An external agent moves a proton from A to B slowly. The agent does:|$-30$ eV of work|zero work|$+30$ eV of work|$+300$ eV of work|2|$W=q\Delta V=e(30)=+30$ eV.
+#P2:2
+Q|A 12 V battery drives a 2 Ω resistor in series with a parallel pair of 3 Ω and 6 Ω resistors. The power dissipated in the 6 Ω resistor is:|2 W|4 W|6 W|12 W|2|$R_{23}=2\ \Omega$, $I=3$ A, $V_{23}=6$ V, so $P=\frac{36}{6}=6$ W.
+Q|A battery reads 12.0 V with no load and 11.4 V when it supplies 3.0 A. Its internal resistance is:|0.1 Ω|0.2 Ω|0.6 Ω|3.8 Ω|1|$r=\frac{12.0-11.4}{3.0}=0.2\ \Omega$.
+#P2:3
+Q|A proton and an alpha particle (charge $2e$, mass about $4m_p$) enter a uniform magnetic field with the same speed, perpendicular to it. The ratio $\frac{r_\alpha}{r_p}$ is:|$\frac12$|1|2|4|2|$r=\frac{mv}{qB}$, so the ratio is $\frac{4}{2}=2$.
+Q|A square loop (side 0.1 m, resistance 2 Ω) has $B=0.5$ T into the page, which drops uniformly to zero in 0.05 s. The induced current is:|0.05 A clockwise|0.05 A counterclockwise|0.1 A clockwise|0.5 A counterclockwise|0|$\varepsilon=\frac{0.5(0.01)}{0.05}=0.1$ V, $I=0.05$ A; it must support the vanishing into-page flux, so clockwise.
+#P2:4
+Q|Light in air strikes a liquid at 45° and refracts at 30° from the normal. The liquid's index of refraction is:|1.22|1.41|1.73|2.0|1|$n=\frac{\sin45°}{\sin30°}=1.41$.
+Q|A converging lens projects a sharp real image onto a screen 40 cm from the lens. The object is 20 cm from the lens. The focal length is closest to:|6.7 cm|13.3 cm|20 cm|60 cm|1|$\frac1f=\frac1{20}+\frac1{40}=\frac3{40}$.
+#P2:5
+Q|A 0.8 m string fixed at both ends vibrates with 3 antinodes at 150 Hz. The wave speed is:|40 m/s|80 m/s|120 m/s|240 m/s|1|$\lambda=\frac{2L}{3}=0.53$ m, so $v=f\lambda=80$ m/s.
+Q|In a double-slit experiment $d=0.2$ mm, $L=1.5$ m, and bright fringes are 4.5 mm apart. The wavelength is:|300 nm|450 nm|600 nm|900 nm|2|$\lambda=\frac{\Delta y\,d}{L}=\frac{(4.5\times10^{-3})(2\times10^{-4})}{1.5}=600$ nm.
+#P2:6
+Q|Stopping potential is measured against light frequency: $f=6,8,10\ (\times10^{14}\text{ Hz})$ gives $V_s=0.5,1.3,2.1$ V. Planck's constant from the slope is closest to:|$3.2\times10^{-34}$ J s|$6.4\times10^{-34}$ J s|$1.3\times10^{-33}$ J s|$2.6\times10^{-33}$ J s|1|Slope $=\frac{0.8}{2\times10^{14}}=4\times10^{-15}$ V s; $h=e(\text{slope})=6.4\times10^{-34}$ J s.|{"t":"table","head":["f (10¹⁴ Hz)","V_s (V)"],"rows":[["6","0.5"],["8","1.3"],["10","2.1"]]}
+Q|A radioactive sample's count rate is 800, 400, 200, 100 counts/min at $t=0,10,20,30$ min. Its half-life and the rate at 50 min are:|10 min; 25 counts/min|10 min; 50 counts/min|20 min; 25 counts/min|5 min; 12.5 counts/min|0|Halves every 10 min; $800/2^5=25$.|{"t":"table","head":["t (min)","counts/min"],"rows":[["0","800"],["10","400"],["20","200"],["30","100"]]}
+#CM:0
+Q|A particle moves along a line with $v(t)=3t^2-12t+9$ (m/s) starting at $x=0$. The total distance traveled from $t=0$ to $t=4$ s is:|4 m|8 m|12 m|16 m|2|$v=3(t-1)(t-3)$ changes sign at 1 and 3 s. $x(t)=t^3-6t^2+9t$ gives $x=4,0,4$ at $t=1,3,4$, so distance $=4+4+4=12$ m.
+Q|A particle has $v(0)=-3$ m/s. Its acceleration is 4 m/s² from $t=0$ to 2 s and zero afterward. Its position change from $t=0$ to $t=3$ s is:|5 m|7 m|9 m|11 m|1|0 to 2 s: $\int(-3+4t)dt=-6+8=2$ m. Then $v=5$ m/s for 1 s: $+5$ m. Total 7 m.
+#CM:1
+Q|A 2 kg block at rest is pulled by $F=2t$ (N). Static friction can supply at most 6 N; once sliding, kinetic friction is 4 N. The speed at $t=5$ s is:|2 m/s|4 m/s|8 m/s|16 m/s|1|It starts at $t=3$ s. Then $a=\frac{2t-4}{2}=t-2$, so $v=\int_3^5(t-2)dt=\left[\frac{t^2}{2}-2t\right]_3^5=4$ m/s.
+Q|An object falls with linear drag and $v_t=5$ m/s. Its speed is measured as 3.2 m/s at $t=0.5$ s. The time constant $\tau$ in $v=v_t(1-e^{-t/\tau})$ is closest to:|0.1 s|0.25 s|0.5 s|1.0 s|2|$1-e^{-0.5/\tau}=0.64\Rightarrow e^{-0.5/\tau}=0.36\Rightarrow\tau=0.49$ s.
+#CM:2
+Q|A potential energy is $U(x)=x^3-6x^2+9x$ (J). Which classification of its equilibrium points is correct?|$x=1$ stable, $x=3$ unstable|$x=1$ unstable, $x=3$ stable|both stable|both unstable|1|$U'=3(x-1)(x-3)$. $U''=6x-12$ is $-6$ at $x=1$ (unstable) and $+6$ at $x=3$ (stable).
+Q|A 1 kg particle starts from rest at $x=0$ under $F(x)=6x-3x^2$ (N). Its speed at $x=2$ m is closest to:|2.0 m/s|2.8 m/s|4.0 m/s|8.0 m/s|1|$W=\int_0^2(6x-3x^2)dx=12-8=4$ J, so $v=\sqrt{8}=2.8$ m/s.
+#CM:3
+Q|A 0.2 kg ball at rest receives a force that rises linearly from 0 to 50 N in 0.01 s, then falls linearly to 0 in 0.01 s. Its final speed is:|0.5 m/s|1.25 m/s|2.5 m/s|5 m/s|2|$J=\tfrac12(0.02)(50)=0.5$ N s, so $v=\frac{0.5}{0.2}=2.5$ m/s.
+Q|Particles of 1 kg at $(0,0)$, 2 kg at $(3,0)$ and 3 kg at $(0,4)$ m. The center of mass is at:|$(1,2)$|$(1.5,2)$|$(2,1)$|$(1,3)$|0|$x=\frac{2(3)}{6}=1$, $y=\frac{3(4)}{6}=2$.
+#CM:4
+Q|A uniform solid sphere ($I=\tfrac25MR^2$) and a thin hoop roll without slipping from rest down the same ramp. The ratio $\frac{v_{sphere}}{v_{hoop}}$ at the bottom is closest to:|1.00|1.20|1.43|2.0|1|$v^2=\frac{2gh}{1+I/MR^2}$: sphere $\frac{10gh}{7}$, hoop $gh$. Ratio $=\sqrt{10/7}=1.20$.
+Q|A wheel ($I=0.5$ kg m²) starts from rest under a torque $\tau=4t$ (N m). Its angular speed at $t=2$ s is:|8 rad/s|16 rad/s|32 rad/s|64 rad/s|1|$\alpha=8t$, so $\omega=4t^2=16$ rad/s.
+#CM:5
+Q|A satellite orbits at radius $4\times10^7$ m with a period of 8 h. A second satellite orbits the same planet at $1\times10^7$ m. Its period is:|0.5 h|1 h|2 h|4 h|1|$T\propto r^{3/2}$: $8\left(\frac14\right)^{3/2}=1$ h.
+Q|A probe is launched straight up from a planet's surface (radius $R$) at 0.8 of escape speed. Its maximum height above the surface is closest to:|$0.64R$|$1.0R$|$1.8R$|$2.8R$|2|$E=-0.36\frac{GMm}{R}=-\frac{GMm}{r}\Rightarrow r=2.78R$, so $h=1.78R$.
+#CM:6
+Q|A mass on a spring has $x=0.1\cos(8t)$ (m). Its speed at $t=0.2$ s is closest to:|0.08 m/s|0.40 m/s|0.80 m/s|8 m/s|2|$v=-0.8\sin(8t)$; at $t=0.2$, $\sin1.6\approx1$, so $|v|\approx0.80$ m/s.
+Q|A damped oscillator's amplitude falls from 10 cm to 5 cm in 20 s, with $A\propto e^{-\gamma t}$. How long from the start until it reaches 2.5 cm?|30 s|40 s|60 s|80 s|1|Halving every 20 s: two halvings give 40 s.
+#CE:0
+Q|An infinite line of charge has $\lambda=2$ nC/m. The field at 0.1 m is:|180 N/C|360 N/C|720 N/C|3600 N/C|1|$E=\frac{2k\lambda}{r}=\frac{2(9\times10^9)(2\times10^{-9})}{0.1}=360$ N/C.
+Q|A $+5$ nC point charge sits at the center of a neutral conducting spherical shell. The charge on the shell's outer surface is:|0|$+5$ nC|$-5$ nC|$+10$ nC|1|The inner surface carries $-5$ nC, so the outer surface carries $+5$ nC.
+#CE:1
+Q|A potential is $V(x)=4x^2-x$ (V, with $x$ in m). The field $E_x$ at $x=1$ m is:|$-7$ V/m|$-3$ V/m|3 V/m|7 V/m|0|$E_x=-\frac{dV}{dx}=-(8x-1)=-7$ V/m.
+Q|Three $+1$ nC charges sit at the corners of an equilateral triangle of side 0.1 m. The electric potential energy of the system is:|$9\times10^{-8}$ J|$2.7\times10^{-7}$ J|$8.1\times10^{-7}$ J|zero|1|$U=\frac{3kq^2}{a}=\frac{3(9\times10^9)(10^{-18})}{0.1}$.
+#CE:2
+Q|A 2 μF capacitor charged to 50 V is connected in parallel with an uncharged 3 μF capacitor. The final voltage is:|10 V|20 V|30 V|50 V|1|$Q=100$ μC is shared: $V=\frac{100}{5}=20$ V.
+Q|The plate separation of a capacitor is doubled and a $\kappa=2$ dielectric fills the gap. Compared with the original, the capacitance is:|halved|unchanged|doubled|quadrupled|1|$C=\frac{\kappa\varepsilon_0A}{d}$: factors of 2 and $\frac12$ cancel.
+#CE:3
+Q|A capacitor in series with a 10 kΩ resistor charges from a 12 V battery. Its voltage is 6 V at $t=1$ s. The capacitance is closest to:|44 μF|100 μF|144 μF|288 μF|2|$1-e^{-1/\tau}=0.5\Rightarrow\tau=1.44$ s, so $C=\frac{\tau}{R}=144$ μF.
+Q|A wire carries a fixed current. Its radius is doubled. The drift speed of the charge carriers becomes:|one half|one quarter|unchanged|twice|1|$J=\frac IA=nev_d$, and $A$ increases 4 times.
+#CE:4
+Q|Parallel wires 0.1 m apart carry 5 A and 10 A in the same direction. The force per length on each is:|$5\times10^{-5}$ N/m, repulsive|$1\times10^{-4}$ N/m, attractive|$1\times10^{-4}$ N/m, repulsive|$2\times10^{-4}$ N/m, attractive|1|$\frac{\mu_0I_1I_2}{2\pi d}=10^{-4}$ N/m; parallel currents attract.
+Q|A solenoid has 500 turns over 0.25 m and carries 3 A. The interior field is:|$7.5\times10^{-4}$ T|$3.8\times10^{-3}$ T|$7.5\times10^{-3}$ T|$1.5\times10^{-2}$ T|2|$n=2000$/m, $B=\mu_0nI=(4\pi\times10^{-7})(2000)(3)$.
+#CE:5
+Q|A loop of area 0.02 m² sits in $B(t)=0.5t^2$ (T). The emf magnitude at $t=2$ s is:|0.01 V|0.02 V|0.04 V|0.08 V|2|$\frac{dB}{dt}=t=2$ T/s, so $\varepsilon=0.02(2)=0.04$ V.
+Q|An RL circuit has $L=2$ H, $R=10\ \Omega$ and $V=20$ V. The current at $t=0.2$ s is:|0.63 A|1.26 A|1.59 A|2.0 A|1|$\tau=0.2$ s and $I=2(1-e^{-1})=1.26$ A.
+#P1:0
+F|[Experimental Design and Analysis · 10 points] A student wants to determine the acceleration due to gravity $g$ by dropping a small steel ball from several heights above a photogate timer that measures the fall time $t$.|{"t":"table","head":["h (m)","t (s)"],"rows":[["0.20","0.20"],["0.45","0.30"],["0.80","0.40"],["1.25","0.50"]],"c":"Data from part (b)"}
+P|(a)|Describe a procedure to collect the data. Include the equipment you would use, what you would measure, and one step that reduces random uncertainty.|3|Meterstick/ruler for height $h$, photogate for $t$ (1); release from rest at several heights (1); repeat each trial and average (1).
+P|(b)|The student records $h$ (m): 0.20, 0.45, 0.80, 1.25 and $t$ (s): 0.20, 0.30, 0.40, 0.50. Indicate which quantities should be graphed to obtain a straight line, and explain how $g$ is found from the line.|2|Graph $t^2$ vs $h$ (1); $h=\tfrac12gt^2\Rightarrow t^2=\frac{2}{g}h$, so slope $=\frac2g$ (1).
+P|(c)|Use the data to calculate $g$.|3|$t^2=0.04, 0.09, 0.16, 0.25$ (1); slope $=\frac{0.25-0.04}{1.25-0.20}=0.20$ s²/m (1); $g=\frac{2}{0.20}=10$ m/s² (1).
+P|(d)|The timer starts late, so every measured $t$ is smaller than the true value by the same small amount. Explain how this affects the graph and the calculated $g$.|2|The line no longer passes through the origin (1); the slope and $g$ are changed (here $g$ is overestimated) because $t^2$ is not shifted by a constant (1).
+#P1:1
+F|[Mathematical Routines · 10 points] A block of mass $m$ slides down a rough incline that makes an angle $\theta$ with the horizontal. The coefficient of kinetic friction between block and incline is $\mu$.
+P|(a)|On the dot representing the block, draw and label the forces acting on it. Each force must be drawn as a distinct arrow starting on the dot.|2|Weight down, normal force perpendicular to surface, kinetic friction up the incline (arrows from the dot, labeled).
+P|(b)|Derive an expression for the acceleration $a$ of the block in terms of $m$, $g$, $\theta$ and $\mu$.|3|$N=mg\cos\theta$ (1); $mg\sin\theta-\mu N=ma$ (1); $a=g(\sin\theta-\mu\cos\theta)$ (1).
+P|(c)|For $\theta=30°$, $\mu=0.20$ and $g=10$ m/s², calculate the numerical value of $a$.|2|$a=10(0.50-0.20\times0.866)=3.3$ m/s² (substitution 1, answer 1).
+P|(d)|The mass of the block is doubled. State whether $a$ increases, decreases or stays the same, and justify your answer using your expression from (b).|3|Stays the same (1); $m$ appears in both terms and cancels (1); weight and friction both scale with mass (1).
+#P1:2
+F|[Translation Between Representations · 12 points] A 0.50 kg block initially at rest on a horizontal frictionless surface is pushed along the $x$-axis by a force $F_x$ that is 4.0 N from $x=0$ to $x=2.0$ m and then decreases linearly to zero at $x=4.0$ m.|{"t":"graph","xl":"x (m)","yl":"F_x (N)","pts":[[0,4],[2,4],[4,0]],"xmax":4,"ymax":4,"c":"Force on the block versus position"}
+P|(a)|Sketch a graph of the block's kinetic energy $K$ as a function of $x$ from 0 to 4.0 m. Label the value of $K$ at $x=2.0$ m and $x=4.0$ m.|3|Straight line rising to 8 J at 2.0 m (1); concave-down curve continuing up (1); 12 J at 4.0 m, slope zero at the end (1).
+P|(b)|Calculate the total work done on the block from $x=0$ to $x=4.0$ m.|2|Area under the $F$-$x$ graph: $4(2)+\tfrac12(2)(4)=12$ J.
+P|(c)|Calculate the speed of the block at $x=4.0$ m.|2|$W=\Delta K\Rightarrow12=\tfrac12(0.5)v^2$, $v=6.9$ m/s.
+P|(d)|Draw energy bar charts for the block at $x=0$ and at $x=4.0$ m, showing kinetic energy and the work done on the block.|3|At $x=0$: $K=0$; at $x=4.0$: $K$ bar equals 12 J and equals the work done (1 each for bars, 1 for equal heights).
+P|(e)|At what position is the kinetic energy a maximum? Justify your answer.|2|At $x=4.0$ m (1) because the force is positive, so work keeps adding energy until the force reaches zero (1).
+#P1:3
+F|[Qualitative/Quantitative Translation · 8 points] Cart A of mass $m$ moves at speed $v$ toward cart B of mass $2m$ that is at rest on a low-friction track. The carts collide and stick together.
+P|(a)|Is the speed of the combined carts greater than, less than or equal to $\frac v2$? Justify your answer qualitatively, without using equations.|2|Less than (1); the same momentum is shared by more than twice the mass, or the combined mass is more than twice $m$ (1).
+P|(b)|Derive an expression for the speed $v_f$ of the combined carts in terms of $v$.|3|$p$ conserved (1); $mv=3mv_f$ (1); $v_f=\frac v3$ (1).
+P|(c)|Explain why your answer to (b) is consistent with your answer to (a).|1|$\frac v3<\frac v2$, matching the qualitative prediction.
+P|(d)|Derive the fraction of the initial kinetic energy that is lost in the collision.|2|$K_i=\tfrac12mv^2$, $K_f=\tfrac12(3m)\frac{v^2}{9}=\frac{mv^2}{6}$ (1); fraction lost $=\frac23$ (1).
+#P1:4
+F|[Mathematical Routines · 10 points] A uniform horizontal beam of mass $M$ and length $L$ is attached to a wall by a hinge. A light cable connects the free end of the beam to the wall above the hinge, making an angle $\theta$ with the beam.
+P|(a)|Draw and label all forces on the beam. Each force must start at the point where it acts on the beam.|2|Weight at the center, tension at the free end along the cable, hinge force at the wall.
+P|(b)|Derive an expression for the tension $T$ in the cable in terms of $M$, $g$ and $\theta$.|3|$\sum\tau=0$ about the hinge (1); $T\sin\theta\,L=Mg\frac L2$ (1); $T=\frac{Mg}{2\sin\theta}$ (1).
+P|(c)|For $M=4.0$ kg, $\theta=30°$ and $g=10$ m/s², calculate $T$.|2|$T=\frac{40}{2(0.5)}=40$ N.
+P|(d)|The cable is moved so that $\theta$ is larger. Does $T$ increase, decrease or stay the same? Justify your answer.|3|Decreases (1); $\sin\theta$ increases (1); the vertical component of $T$ must supply the same torque, so a smaller $T$ is enough (1).
+#P1:5
+F|[Translation Between Representations · 12 points] A solid disk of mass $M$ and radius $R$ ($I=\tfrac12MR^2$) is released from rest at the top of an incline of height $h$ and rolls without slipping to the bottom.
+P|(a)|Draw energy bar charts for the disk at the top and at the bottom, showing gravitational potential energy, translational kinetic energy and rotational kinetic energy.|3|Top: only $U_g$; bottom: $K_{trans}$ and $K_{rot}$ with $K_{trans}=2K_{rot}$ and total equal to the initial $U_g$.
+P|(b)|Derive an expression for the speed $v$ of the center of the disk at the bottom in terms of $g$ and $h$.|3|$Mgh=\tfrac12Mv^2+\tfrac12I\omega^2$ (1); $\omega=\frac vR$ (1); $v=\sqrt{\frac{4gh}{3}}$ (1).
+P|(c)|For $h=0.60$ m and $g=10$ m/s², calculate $v$.|2|$v=\sqrt{\frac{4(10)(0.6)}{3}}=2.8$ m/s.
+P|(d)|Sketch a graph of $v$ as a function of time during the roll.|2|Straight line from the origin with positive slope (constant acceleration).
+P|(e)|A hoop of the same mass and radius rolls down the same incline. Is its speed at the bottom greater than, less than or equal to the disk's? Justify your answer.|2|Less (1); the hoop has larger $I$, so more of the energy goes into rotation (1).
+#P1:6
+F|[Experimental Design and Analysis · 10 points] A student wants to determine the spring constant $k$ of a spring by hanging different masses from it and timing the oscillations.|{"t":"table","head":["m (kg)","T (s)"],"rows":[["0.10","0.44"],["0.20","0.63"],["0.30","0.77"],["0.40","0.89"]]}
+P|(a)|Describe a procedure to collect the data. Include the equipment, the measurements, and one step that reduces the uncertainty in the period.|3|Spring, masses, stand, stopwatch (1); displace and release a small amplitude for each mass (1); time many oscillations (e.g. 10) and divide (1).
+P|(b)|The student records $m$ (kg): 0.10, 0.20, 0.30, 0.40 and $T$ (s): 0.44, 0.63, 0.77, 0.89. Indicate which quantities to graph to obtain a straight line, and explain how $k$ is determined from it.|3|Graph $T^2$ vs $m$ (1); $T^2=\frac{4\pi^2}{k}m$ (1); slope $=\frac{4\pi^2}{k}$ (1).
+P|(c)|Use the data to calculate $k$.|2|$T^2=0.19, 0.40, 0.59, 0.79$; slope $\approx2.0$ s²/kg; $k=\frac{4\pi^2}{2.0}\approx20$ N/m.
+P|(d)|The best-fit line has a positive $T^2$ intercept. Explain what physical effect could cause this.|2|The spring has mass of its own (1), which oscillates with the hanging mass so an effective extra mass is present even when $m=0$ (1).
+#P1:7
+F|[Qualitative/Quantitative Translation · 8 points] A block of density $\rho_b$ and volume $V$ floats at rest in a fluid of density $\rho_f$, with $\rho_b<\rho_f$.
+P|(a)|The block is moved to a denser fluid and floats again. Does the fraction of its volume that is submerged increase, decrease or remain the same? Justify your answer qualitatively, without equations.|2|Decreases (1); a denser fluid supplies the same buoyant force from a smaller displaced volume (1).
+P|(b)|Derive an expression for the fraction $\frac{V_{sub}}{V}$ in terms of $\rho_b$ and $\rho_f$.|3|$F_B=W$ (1); $\rho_fV_{sub}g=\rho_bVg$ (1); $\frac{V_{sub}}{V}=\frac{\rho_b}{\rho_f}$ (1).
+P|(c)|Explain why your result in (b) is consistent with your answer to (a).|1|A larger $\rho_f$ in the denominator gives a smaller fraction.
+P|(d)|A small mass $m_a$ is placed on top of the block so that it is just fully submerged. Derive an expression for $m_a$.|2|$(m_b+m_a)g=\rho_fVg$ (1); $m_a=(\rho_f-\rho_b)V$ (1).`;function jp(x){try{return x?JSON.parse(x):null}catch(e){return null}}function bankOf(k){const o={mcq:[],frq:[]};let u=0,cur;BANK.split('\n').forEach(l=>{if(l[0]=='#')u=l.slice(1)==k;else if(u){const p=l.split('|');if(p[0]=='Q')o.mcq.push({q:p[1],c:p.slice(2,6),a:+p[6],w:p[7],fig:jp(p[8])});else if(p[0]=='F'){cur={t:p[1],p:[],fig:jp(p[2])};o.frq.push(cur)}else if(p[0]=='P')cur.p.push({l:p[1],q:p[2],pts:+p[3],r:p[4]})}});return o.mcq.length?o:null}
 const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-function backup(c,i){const bk=bankOf(c+':'+i),b0=backup0(c,i);if(!bk)return b0;return{mcq:bk.mcq.concat((b0?b0.mcq:[]).slice(0,4)),frq:bk.frq.concat((b0?b0.frq:[]).slice(0,1))}}
+function backup(c,i){const bk=bankOf(c+':'+i),b0=backup0(c,i);if(!bk)return b0;return{mcq:bk.mcq,frq:bk.frq.length?bk.frq:(b0?b0.frq.slice(0,1):[])}}
 function backup0(c,i){const rd=r=>[...(r||'').matchAll(/^\?(.*?)\|\|(.*)$/gm)].map(m=>({q:m[1].trim(),a:m[2].trim()})),own=rd(LES[c+':'+i]),pool=Object.keys(LES).filter(k=>k.startsWith(c+':')&&k!=c+':'+i).flatMap(k=>rd(LES[k]));if(own.length<3)return null;const it=sh(own),mcq=it.slice(0,15).map(x=>{const d=sh([...own.filter(y=>y!=x),...pool].map(y=>y.a)).filter((a,j,A)=>a!=x.a&&A.indexOf(a)==j).slice(0,3),c4=sh([x.a,...d]);return{q:x.q,c:c4,a:c4.indexOf(x.a),w:'Answer: '+x.a}}),frq=[];for(let j=0;j<it.length&&frq.length<4;j+=3)frq.push({t:'Set '+(frq.length+1)+': answer each part, then compare with the model answer.',p:it.slice(j,j+3).map((x,n)=>({l:'('+'abc'[n]+')',q:x.q,pts:2,r:x.a}))});return{mcq,frq}}
 function startB(i){S.u=i;S.t='tests';const b=backup(S.c,i);if(!b){T={err:'No backup test for this unit yet.'};return R()}T={key:key(),mcq:b.mcq,frq:b.frq,sel:[],txt:[],res:null,bk:1};R()}
 async function startT(i,fresh){S.u=i;S.t='tests';const k=key(),[t,p]=C[S.c].u[i];if(fresh)delete U().tests[k];
 if(!U().tests[k]){T={key:k,busy:'Generating 15 MCQ + 4 FRQ with Groq… (this can take ~30–60 s)'};R();
 try{const sty=`${C[S.c].n} Unit ${i+1}: ${t} (topics: ${p.replace(/\|/g,'; ')})`,cc=S.c[0]=='C';
-const [mcq,frq]=await Promise.all([G(`Write exactly 15 multiple-choice questions for ${sty}. Match the style, rigor and wording of real College Board AP exam questions: mix conceptual reasoning, quantitative multi-step problems, and graph/diagram questions described fully in words. Exactly 4 choices each, one correct, plausible distractors based on common misconceptions. Write all math in LaTeX delimited by $...$ (double-escape backslashes in the JSON). Return a JSON array of objects {"q":string,"c":[4 strings],"a":correct index 0-3,"w":short explanation}.`),
-G(`Write exactly 4 free-response questions for ${sty} in the style of the real AP exam FRQ section (${cc?'multi-part derivations and calculations, calculus-based, with a mix of algebraic and numeric answers':'one experimental design, one qualitative/quantitative translation, one paragraph-length argument, one quantitative problem'}). Each has 3–4 parts (a),(b),(c)… Describe any diagram fully in words. Write all math in LaTeX delimited by $...$ (double-escape backslashes in the JSON). Return a JSON array of {"t":scenario stem,"p":[{"l":"(a)","q":question,"pts":integer points,"r":rubric: expected answer and scoring points}]}.`)]);
+const [mcq,frq]=await Promise.all([G(`Write exactly 15 multiple-choice questions for ${sty}. Match the style, rigor and wording of real College Board AP exam questions: mix conceptual reasoning, quantitative multi-step problems, and graph/diagram questions described fully in words. Exactly 4 choices each, one correct, plausible distractors based on common misconceptions. Write all math in LaTeX delimited by $...$ (double-escape backslashes in the JSON). ${APSTYLE} ${FIGSPEC} Return a JSON array of objects {"q":string,"fig":optional figure object,"c":[4 strings],"a":correct index 0-3,"w":short explanation}.`),
+G(`Write exactly 4 free-response questions for ${sty}, mirroring the real College Board ${C[S.c].n} free-response section. Since 2025 every AP Physics exam has exactly four FRQs, one of each type, in this order: (1) Mathematical Routines, 10 points: a scenario with a described figure where students draw a representation (free-body diagram, energy bar chart, ray diagram), derive a symbolic expression, calculate a numerical value, and justify a claim using a physics principle; (2) Translation Between Representations, 12 points: students move between graphs, diagrams, equations and words (sketch a graph, interpret slope or area, draw or choose the matching diagram); (3) Experimental Design and Analysis, 10 points: the first half asks for a procedure (equipment, what to measure, how to reduce uncertainty, how to linearize), the second half gives a data table or graph described fully in words and asks what to plot, what the slope means, to calculate a quantity, and how a systematic error or uncertainty would change the result; (4) Qualitative/Quantitative Translation, 8 points: students predict a change qualitatively (increase, decrease, remain the same), justify it in words, derive the matching equation, and explain why the two agree. Use real AP command verbs (Calculate, Derive, Justify, Sketch, Indicate, Describe, Explain, Determine, Compare), give numeric data with units, use g = 10 m/s^2, describe every figure fully in words, and label parts (a), (b), (c)... with point values per part that sum to the stated total. ${cc?'Physics C questions must be calculus-based (derivatives, integrals, differential equations) with symbolic answers in terms of the given variables.':'Use algebra-based reasoning.'} Begin every stem with its type in brackets, for example [Mathematical Routines]. Write all math in LaTeX delimited by $...$ (double-escape backslashes in the JSON). ${APSTYLE} ${FIGSPEC} Return a JSON array of {\"t\":scenario stem,\"fig\":optional figure object,\"p\":[{\"l\":\"(a)\",\"q\":question,\"pts\":integer points,\"r\":rubric: expected answer and where each point is earned}]}.`)]);
 U().tests[k]={mcq,frq};sv()}catch(e){const b=backup(S.c,i);if(!b){T={err:e.message+' (No backup test for this unit yet.)'};return R()}T={key:k,mcq:b.mcq,frq:b.frq,sel:[],txt:[],res:null,bk:1};return R()}}
 const d=U().tests[k];T={key:k,mcq:d.mcq,frq:d.frq,sel:[],txt:[],res:null};R()}
+const APSTYLE='Write only genuine AP-exam-style items. Do not write questions about this app, its lessons, labs or simulators, and do not ask for memorized definitions. Multiple-choice items are single-correct, four-option questions that mirror the real exam: a short stimulus (a described setup, passage, data table or graph) followed by 1-3 steps of reasoning, with distractors built from common mistakes. Free-response items mimic the real exam: a scenario passage with a figure, then lettered parts using AP command verbs.';const FIGSPEC='FIGURES: whenever a problem refers to a graph, data table, free-body diagram or energy bar chart, add a "fig" object so the student can see it (do not rely on words alone). Allowed: {"t":"graph","xl":"t (s)","yl":"v (m/s)","pts":[[0,0],[2,4]],"dots":true} (straight segments between points; optional xmax, ymax, xmin, ymin); {"t":"table","head":["t (s)","x (m)"],"rows":[["0","0"]]}; {"t":"fbd","forces":[["mg",270],["N",90]]} (angle in degrees, 0 = right, 90 = up; use _ for subscripts such as F_B); {"t":"bars","groups":[{"name":"Top","bars":[["U",8],["K",0]]}]}. Never reveal the answer in a figure.';
+function figH(g){if(!g||typeof g!='object')return'';try{const FN='font-family:KaTeX_Main,Times New Roman,serif;font-size:12px',n2=v=>String(+(+v).toFixed(2)),tx=(X,Y,t,a,it)=>{const m=String(t).match(/^(.*?)_(\S+)(.*)$/),b=m?m[1]:String(t),u=m?m[2]:'',r=m?m[3]:'';return`<text x="${X}" y="${Y}" text-anchor="${a||'middle'}" style="${FN};${it?'font-style:italic':''}">${E(b)}${u?`<tspan dy="4" style="font-size:9px">${E(u)}</tspan>${r?`<tspan dy="-4">${E(r).replace(/^ /,'\u00a0')}</tspan>`:''}`:''}</text>`},
+sv=b=>`<div style="margin:8px 0"><svg viewBox="0 0 360 225" width="380" style="max-width:100%;background:#fff;border:1px solid #e2d9ca;border-radius:8px">${b}</svg>${g.c?`<div class="meta">${E(g.c)}</div>`:''}</div>`,
+aw=(x0,y0,x1,y1,c)=>{const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,h=9,w=3,bx=x1-h*ux,by=y1-h*uy;return`<line x1="${x0}" y1="${y0}" x2="${x1-.8*h*ux}" y2="${y1-.8*h*uy}" stroke="${c}" stroke-width="1.7"/><polygon points="${x1},${y1} ${bx-w*uy},${by+w*ux} ${x1-.8*h*ux},${y1-.8*h*uy} ${bx+w*uy},${by-w*ux}" fill="${c}"/>`};
+if(g.t=='table')return`<div style="margin:8px 0;overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;background:#fff"><tr>${g.head.map(h=>`<th style="border:1px solid #cfc5b2;padding:4px 10px;background:#f7f2e9">${E(h)}</th>`).join('')}</tr>${g.rows.map(r=>`<tr>${r.map(c=>`<td style="border:1px solid #cfc5b2;padding:4px 10px;text-align:center">${E(c)}</td>`).join('')}</tr>`).join('')}</table>${g.c?`<div class="meta">${E(g.c)}</div>`:''}</div>`;
+if(g.t=='graph'){const P=g.pts.map(p=>[+p[0],+p[1]]),xm=g.xmax??Math.max(...P.map(p=>p[0])),ym=g.ymax??Math.max(...P.map(p=>p[1])),x0=g.xmin??Math.min(0,...P.map(p=>p[0])),y0=g.ymin??Math.min(0,...P.map(p=>p[1])),X=v=>56+(v-x0)/((xm-x0)||1)*280,Y=v=>180-(v-y0)/((ym-y0)||1)*150;let o='';
+const nt=(lo,hi)=>{const r=(hi-lo)/5||1,p=10**Math.floor(Math.log10(r)),st=[1,2,5,10].map(q=>q*p).find(v=>v>=r-1e-9)||r,o=[];for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(6));return o};
+nt(x0,xm).forEach(a=>{o+=`<line x1="${X(a)}" y1="30" x2="${X(a)}" y2="180" stroke="#eee"/>`+tx(X(a),194,n2(a))});nt(y0,ym).forEach(b=>{o+=`<line x1="56" y1="${Y(b)}" x2="336" y2="${Y(b)}" stroke="#eee"/>`+tx(50,Y(b)+4,n2(b),'end')})
+if(y0<0)o+=`<line x1="56" y1="${Y(0)}" x2="336" y2="${Y(0)}" stroke="#999" stroke-dasharray="4 3"/>`;
+o+=`<line x1="56" y1="180" x2="340" y2="180" stroke="#1d1b18" stroke-width="1.5"/><line x1="56" y1="180" x2="56" y2="26" stroke="#1d1b18" stroke-width="1.5"/><polyline fill="none" stroke="#102b50" stroke-width="2.2" points="${P.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+if(g.dots)o+=P.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="#102b50"/>`).join('');
+o+=tx(200,216,g.xl||'',0,1)+`<g transform="rotate(-90 12 105)">${tx(12,105,g.yl||'',0,1)}</g>`;return sv(o)}
+if(g.t=='fbd'){const cx=180,cy=105;let o='';(g.forces||[]).forEach(([l,a],i)=>{const r=a*Math.PI/180,c=['#8b2020','#25845a','#1f6fb5','#b58a22','#6a3fb5'][i%5];o+=aw(cx,cy,cx+Math.cos(r)*75,cy-Math.sin(r)*75,c)+tx(cx+Math.cos(r)*92,cy-Math.sin(r)*92+4,l,0,1)});o+=`<circle cx="${cx}" cy="${cy}" r="5" fill="#1d1b18"/>`;return sv(o)}
+if(g.t=='bars'){const G=g.groups||[],mx=Math.max(1,...G.flatMap(q=>q.bars.map(b=>+b[1]))),w=330/Math.max(1,G.length);let o=`<line x1="20" y1="180" x2="345" y2="180" stroke="#1d1b18" stroke-width="1.5"/>`;G.forEach((q,i)=>{const x0=25+i*w;q.bars.forEach(([l,v],j)=>{const h=v/mx*130,bx=x0+j*30;o+=`<rect x="${bx}" y="${180-h}" width="22" height="${h}" fill="#1f6fb5" opacity=".75"/>`+tx(bx+11,194,l,0,1)+tx(bx+11,174-h,n2(v))});o+=tx(x0+q.bars.length*15,214,q.name||'')});return sv(o)}
+}catch(e){return''}return''}
 function testH(){const[t]=C[S.c].u[S.u],r=T.res;
 if(T.busy)return`<div class="card"><h3>${T.busy}</h3></div>`;
 const tot=T.frq.reduce((a,f)=>a+f.p.reduce((b,p)=>b+(+p.pts||0),0),0);
 return`<div class="row" style="margin-bottom:10px"><button class="btn" onclick="T=null;R()">← ALL UNITS</button><button class="btn" onclick="startT(${S.u},1)">NEW VERSION</button></div><h2>Unit ${S.u+1} Test: ${t}</h2>${T.bk?'<div class="meta" style="margin-bottom:8px">BACKUP TEST · AP-style questions written for this unit (original, modeled on the exam format; real released exams are free on AP Central) · free response is self-checked against model answers</div>':''}
 ${r?`<div class="tiles"><div class="tile">MCQ<b>${r.mc}/${T.mcq.length}</b></div><div class="tile">AP 5 LEVEL<b>${passed({mc:r.mc,mt:T.mcq.length,fs:r.fs,ft:r.bk?0:tot})?'REACHED ✓':'NOT YET'}</b></div><div class="tile">FRQ<b>${r.bk?'self-check':r.fs+'/'+tot}</b></div></div>`:''}
-<div class="card"><h3>Section I: Multiple Choice</h3>${T.mcq.map((q,i)=>`<div class="q"><div style="font-size:14px;line-height:1.5"><b>${i+1}.</b> ${E(q.q)}</div>${q.c.map((o,j)=>`<label class="opt ${r?(j==q.a?'ok':T.sel[i]==j?'no':''):''}"><input type="radio" name="q${i}" style="width:auto" ${T.sel[i]==j?'checked':''} ${r?'disabled':''} onchange="T.sel[${i}]=${j}">${'ABCD'[j]}. ${E(o)}</label>`).join('')}${r?`<div class="meta" style="margin-top:6px">${E(q.w)}</div>`:''}</div>`).join('')}</div>
-<div class="card"><h3>Section II: Free Response</h3>${T.frq.map((f,i)=>`<div class="q"><div style="font-size:14px;line-height:1.5"><b>Question ${i+1}.</b> ${E(f.t)}</div>${f.p.map((p,j)=>`<div style="margin:10px 0"><div style="font-size:13px"><b>${E(p.l)}</b> ${E(p.q)} <span class="meta">[${p.pts} pt]</span></div><textarea ${r?'disabled':''} oninput="T.txt[${i*10+j}]=this.value">${E(T.txt[i*10+j]||'')}</textarea>${r?'':`<div style="margin-top:6px"><button class="btn" onclick="tw('${i}_${j}')">✏ SHOW YOUR WORK</button></div><div id="w${i}_${j}" style="display:none;margin-top:6px"><div class="row" style="margin-bottom:6px"><button class="btn" onclick="WK.er=0">PEN</button><button class="btn" onclick="WK.er=1">ERASER</button><button class="btn" onclick="wc('${i}_${j}')">CLEAR</button><span class="meta">Draw or write with mouse, finger or stylus. AI grades it with your typed answer.</span></div><canvas class="wk" id="c${i}_${j}" width="700" height="320" style="touch-action:none;cursor:crosshair"></canvas></div>`}${r?`<div class="meta" style="margin-top:4px">${r.bk?'Model answer: '+E(p.r):'Score: '+(r.sc[i]?.s?.[j]??0)+'/'+p.pts}</div>`:''}</div>`).join('')}${r?`<div class="card" style="background:#f7f2e9"><div class="meta">FEEDBACK</div><div class="pre">${E(r.sc[i]?.f||'')}</div></div>`:''}</div>`).join('')}</div>
+<div class="card"><h3>Section I: Multiple Choice</h3>${T.mcq.map((q,i)=>`<div class="q"><div style="font-size:14px;line-height:1.5"><b>${i+1}.</b> ${E(q.q)}</div>${figH(q.fig)}${q.c.map((o,j)=>`<label class="opt ${r?(j==ka(q)?'ok':T.sel[i]==j?'no':''):''}"><input type="radio" name="q${i}" style="width:auto" ${T.sel[i]==j?'checked':''} ${r?'disabled':''} onchange="T.sel[${i}]=${j}">${'ABCD'[j]}. ${E(o)}</label>`).join('')}${r?`<div class="meta" style="margin-top:6px">${E(q.w)}</div>`:''}</div>`).join('')}</div>
+<div class="card"><h3>Section II: Free Response</h3>${T.frq.map((f,i)=>`<div class="q"><div style="font-size:14px;line-height:1.5"><b>Question ${i+1}.</b> ${E(f.t)}</div>${figH(f.fig)}${f.p.map((p,j)=>`<div style="margin:10px 0"><div style="font-size:13px"><b>${E(p.l)}</b> ${E(p.q)} <span class="meta">[${p.pts} pt]</span></div><textarea ${r?'disabled':''} oninput="T.txt[${i*10+j}]=this.value">${E(T.txt[i*10+j]||'')}</textarea>${r?'':`<div style="margin-top:6px">${/find|calculat|derive|determin|show|justif|explain|write|comput|solve|sketch|draw|verify/i.test(p.q)||p.pts>=2?'<span style="color:#8b2020;font-weight:700;font-size:12px;margin-right:8px">✎ WORK REQUIRED: show your work</span>':'<span class="meta" style="margin-right:8px">ANSWER ONLY</span>'}<button class="btn" onclick="tw('${i}_${j}')">✏ SHOW YOUR WORK</button></div><div id="w${i}_${j}" style="display:none;margin-top:6px"><div class="row" style="margin-bottom:6px"><button class="btn" onclick="WK.er=0">PEN</button><button class="btn" onclick="WK.er=1">ERASER</button><button class="btn" onclick="wu('${i}_${j}')">UNDO (Ctrl+Z)</button><button class="btn" onclick="wu('${i}_${j}',1)">REDO (Ctrl+Y)</button><button class="btn" onclick="wc('${i}_${j}')">CLEAR</button><span class="meta">Draw or write with mouse, finger or stylus. AI grades it with your typed answer.</span></div><canvas class="wk" id="c${i}_${j}" width="700" height="320" style="touch-action:none;cursor:crosshair"></canvas></div>`}${r?`<div class="meta" style="margin-top:4px">${r.bk?'Model answer: '+E(p.r):'Score: '+(r.sc[i]?.s?.[j]??0)+'/'+p.pts}</div>`:''}</div>`).join('')}${r?`<div class="card" style="background:#f7f2e9"><div class="meta">FEEDBACK</div><div class="pre">${E(r.sc[i]?.f||'')}</div></div>`:''}</div>`).join('')}</div>
 ${r?'':`<button class="btn pri" onclick="submitT()">SUBMIT TEST</button><div class="err" id="ge"></div>`}`}
-async function submitT(){let mc=0;T.mcq.forEach((q,i)=>{if(T.sel[i]==q.a)mc++});const k=T.key;let sc=[],fs=0;
+const ka=q=>{let a=q.a;if(typeof a=='string'&&/^[A-Da-d]$/.test(a.trim()))a='abcd'.indexOf(a.trim().toLowerCase());a=Number(a);return Number.isInteger(a)&&a>=0&&a<(q.c||[]).length?a:-1};
+async function submitT(){let mc=0;T.mcq.forEach((q,i)=>{if(T.sel[i]!=null&&ka(q)>=0&&+T.sel[i]===ka(q))mc++});const k=T.key;let sc=[],fs=0;
 const any=T.txt.some(x=>x&&x.trim());T.busy='Grading free-response with Groq…';R();
 try{if(any&&!T.bk)sc=await G(`Grade this AP physics student's free-response answers strictly against each part's rubric, awarding partial credit as the AP exam would. Return a JSON array with one object per question: {"s":[integer score per part],"f":short feedback naming what was missed}.\n`+JSON.stringify(T.frq.map((f,i)=>({stem:f.t,parts:f.p.map((p,j)=>({part:p.l,q:p.q,max:p.pts,rubric:p.r,answer:T.txt[i*10+j]||''}))}))))}catch(e){T.busy=0;R();return $('#ge').textContent='Grading failed: '+e.message}
 if(!T.bk)for(const id of Object.keys(T.dr||{})){const[i,j]=id.split('_').map(Number),p=T.frq[i]?.p[j];if(!p)continue;try{const g=await GV(`Grade this AP physics student's handwritten work (image) for ${p.l} of a free-response question. Scenario: ${T.frq[i].t}. Question: ${p.q}. Max ${p.pts} points. Rubric: ${p.r}. Typed answer (may be empty): ${T.txt[i*10+j]||'none'}. Award partial credit as AP graders do, based on what the work shows.`,T.dr[id]);sc[i]=sc[i]||{s:[],f:''};sc[i].s[j]=+g.s||0;sc[i].f+=`\n(${p.l}) your work: ${g.f}`}catch(e){T.busy=0;R();return $('#ge').textContent='Grading your drawn work failed: '+e.message}}
