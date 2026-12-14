@@ -60,8 +60,8 @@ const AP=(()=>{
 const WSU='ws://localhost:8765',q=s=>document.querySelector(s),cl=(v,a,b)=>Math.min(Math.max(v,a),b);
 const oe=(mc,b,dc)=>{let x,dx=0,t;const al=(c,d)=>1/(1+1/(2*Math.PI*c)/d);return{r(){x=undefined},f(v,n){if(x===undefined){x=v;dx=0;t=n;return v}const d=Math.max(n-t,1e-4),ad=al(dc,d);dx=ad*(v-x)/d+(1-ad)*dx;const a=al(mc+b*Math.abs(dx),d);x=a*v+(1-a)*x;t=n;return x}}};
 const fx=oe(1.2,.012,1),fy=oe(1.2,.012,1);
-let ws=null,state='off',timer=0,seq=-1,lastC=null,ry=0,rp=0,ox=0,oy=0,px=0,py=0,pen=0,stroke=null,seen=0,dot=null;
-const A={sweep:40,get on(){return !!localStorage.apOn}};
+let ws=null,state='off',timer=0,seq=-1,lastC=null,lastL=null,ry=0,rp=0,ox=0,oy=0,px=0,py=0,pen=0,stroke=null,seen=0,dot=null;
+const A={get diag(){return +localStorage.apDiag||13},get len(){return +localStorage.apLen||7},pxPerRad(){return A.len*Math.hypot(screen.width,screen.height)/A.diag},get on(){return !!localStorage.apOn}};
 function pick(){const bs=[...document.querySelectorAll('.wkbox')].filter(b=>b.getClientRects().length);const fs=bs.find(b=>b.closest('.wkfs'));if(fs)return fs;
 let c=null;try{c=q('#b'+WK.cur)}catch(e){}if(c&&bs.includes(c))return c;
 let best=null,bd=1e9;for(const b of bs){const r=b.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-innerHeight/2);if(r.bottom>0&&r.top<innerHeight&&d<bd){bd=d;best=b}}return best}
@@ -73,16 +73,20 @@ function under(){const e=document.elementFromPoint(px,py);return e&&e.matches('c
 function step(){if(dot){dot.style.transform=`translate(${px-8}px,${py-8}px)`;dot.style.background=pen?'#8b2020':'#25845a55'}
 if(stroke){if(pen)fire('pointermove',stroke,-1);else end();return}
 if(pen){const e=under();if(e){stroke=e;fire('pointerdown',e,0)}}}
-function onMsg(m){let d;try{d=JSON.parse(m)}catch(e){return}if(!d.q||d.s<=seq&&seq-d.s<1000)return;seq=d.s;seen=performance.now();
+function hubClick(){const e=document.elementFromPoint(px,py);if(!e)return;if(e.matches('input,textarea,select'))e.focus();e.click()}
+function onMsg(m){let d;try{d=JSON.parse(m)}catch(e){return}if(!d.q||d.s<=seq&&seq-d.s<1000)return;if(d.s<seq){lastC=null;lastL=null}seq=d.s;seen=performance.now();
 const[x,y,z,w]=d.q,yaw=Math.atan2(2*(x*y-z*w),1-2*(x*x+z*z)),pit=Math.asin(cl(2*(y*z+x*w),-1,1));
 if(lastC===null||d.c!==lastC)center(yaw,pit);lastC=d.c;
 const P=Math.PI;let dy=yaw-ry;dy=((dy+P)%(2*P)+2*P)%(2*P)-P;
-const K=innerWidth/(A.sweep*P/180)*(+d.k||1),n=performance.now()/1000;
-px=cl(fx.f(ox+dy*K,n),0,innerWidth-1);py=cl(fy.f(oy-(pit-rp)*K,n),0,innerHeight-1);pen=d.d?1:0;step()}
+const K=A.pxPerRad()*(+d.k||1),n=performance.now()/1000;
+px=cl(fx.f(ox+dy*K,n),0,innerWidth-1);py=cl(fy.f(oy-(pit-rp)*K,n),0,innerHeight-1);pen=d.d?1:0;if(d.l!==undefined){if(lastL===null)lastL=d.l;else if(d.l!==lastL){lastL=d.l;if(!stroke)hubClick()}}step()}
 function open(){if(ws||!A.on)return;state='connecting';ui();
 try{ws=new WebSocket(WSU)}catch(e){ws=null;state='blocked';ui();return}
 ws.onopen=()=>{state='live';ui()};ws.onmessage=e=>onMsg(e.data);ws.onerror=()=>{};
-ws.onclose=()=>{ws=null;end();lastC=null;seq=-1;state=A.on?'wait':'off';ui();if(A.on)timer=setTimeout(open,2000)}}
+ws.onclose=()=>{ws=null;end();lastC=null;lastL=null;seq=-1;state=A.on?'wait':'off';ui();if(A.on)timer=setTimeout(open,2000)}}
+function cal(){const d=prompt('Screen diagonal in inches (MacBook Neo = 13):',A.diag);if(d===null)return;
+const l=prompt('Effective pen length in inches: roughly the distance from your wrist to the top of the phone. Longer = less hand movement per inch drawn. Default 7:',A.len);
+if(+d>0)localStorage.apDiag=+d;if(l!==null&&+l>0)localStorage.apLen=+l}
 function toggle(){if(A.on){localStorage.removeItem('apOn');clearTimeout(timer);state='off';if(ws)ws.close();ws=null;end()}else{localStorage.apOn=1;open()}ui()}
 function ui(){const b=q('#apb');if(b){b.textContent={off:'AIR PEN',connecting:'AIR PEN …',wait:'AIR PEN …',live:'AIR PEN ● LIVE',blocked:'AIR PEN ✕'}[state];
 b.classList.toggle('pri',state=='live');b.title=state=='wait'||state=='connecting'?'Waiting for airpen_bridge.py on this Mac (python3 airpen_bridge.py)':state=='blocked'?'Browser blocked ws://localhost. Open the Hub as a local file or from http://localhost':'Use your phone as a pen on the SHOW YOUR WORK canvas'}
@@ -90,7 +94,7 @@ if(!dot){dot=document.createElement('div');dot.style.cssText='position:fixed;lef
 dot.style.display=state=='live'?'block':'none'}
 setInterval(()=>{if(stroke&&performance.now()-seen>600)end()},200);
 addEventListener('DOMContentLoaded',()=>{});if(A.on)setTimeout(open,0);
-return Object.assign(A,{toggle,ui})})();
+return Object.assign(A,{toggle,ui,cal})})();
 </script>
 
 <script>
@@ -216,7 +220,7 @@ function R(){const a=$('#app');
 if(!sessionStorage.phok){a.innerHTML=`<div class="gate"><div class="card"><div class="brand">${mark}PHYSICS HUB</div><div class="meta">ACCESS CODE REQUIRED</div><input id="ac" type="password" placeholder="Access code" onkeydown="event.key=='Enter'&&gate()"><div class="err" id="ge"></div><button class="btn pri" onclick="gate()">UNLOCK</button></div></div>`;return}
 if(!me||!db.users[me]){a.innerHTML=`<div class="gate"><div class="card"><div class="brand">${mark}PHYSICS HUB</div><div class="meta">${S.reg?'CREATE ACCOUNT':'SIGN IN'}</div><input id="un" placeholder="Username"><input id="pw" type="password" placeholder="Password (4+ chars)" onkeydown="event.key=='Enter'&&auth()"><div class="err" id="ge"></div><button class="btn pri" onclick="auth()">${S.reg?'REGISTER':'SIGN IN'}</button><button class="btn" onclick="S.reg=!S.reg;R()">${S.reg?'I have an account':'Create an account'}</button><label class="btn">IMPORT DATA<input type="file" accept=".json" hidden onchange="importD(this)"></label><div class="meta">Moving browsers? Import a backup file to restore your account and progress.</div></div></div>`;return}
 const tb=[['learn','LEARN'],['models','LABS'],['tests','TESTS'],['progress','PROGRESS']];
-a.innerHTML=`<div class="shell"><div class="nav"><div class="brand">${mark}PHYSICS HUB</div><div class="tabs">${tb.map(([k,l])=>`<button class="tab" aria-selected="${S.t==k}" onclick="S.t='${k}';R()">${l}</button>`).join('')}</div><div class="row"><span class="meta">${E(me)}</span><button class="btn" id="apb" onclick="AP.toggle()">AIR PEN</button><button class="btn" onclick="S.set=1;R()">⚙</button><button class="btn" onclick="signout()">SIGN OUT</button></div></div>
+a.innerHTML=`<div class="shell"><div class="nav"><div class="brand">${mark}PHYSICS HUB</div><div class="tabs">${tb.map(([k,l])=>`<button class="tab" aria-selected="${S.t==k}" onclick="S.t='${k}';R()">${l}</button>`).join('')}</div><div class="row"><span class="meta">${E(me)}</span><button class="btn" id="apb" onclick="AP.toggle()">AIR PEN</button><button class="btn" onclick="AP.cal()" title="Air pen calibration: screen size and pen length">📏</button><button class="btn" onclick="S.set=1;R()">⚙</button><button class="btn" onclick="signout()">SIGN OUT</button></div></div>
 <div class="main"><div class="wrap"><div class="row" style="margin-bottom:14px">${Object.keys(C).map(k=>`<button class="tab" aria-selected="${S.c==k}" onclick="S.c='${k}';S.u=0;T=null;R()">${C[k].n.toUpperCase()}</button>`).join('')}</div>${{learn,models,tests,progress}[S.t]()}</div></div></div>
 ${S.set?`<div class="ov"><div class="card"><h3>Settings</h3><div class="meta">GROQ API KEY (stored only in this browser)</div><input id="gk" type="password" value="${E(U().key||'')}"><div class="meta">MODEL</div><input id="gm" value="${E(/gemini/.test(U().model||'')||!U().model?'openai/gpt-oss-120b':U().model)}"><div class="row"><button class="btn pri" onclick="U().key=$('#gk').value.trim();U().model=$('#gm').value.trim();sv();S.set=0;R()">SAVE</button><button class="btn" onclick="S.set=0;R()">CANCEL</button><button class="btn" onclick="sessionStorage.removeItem('phok');S.set=0;R()">LOCK APP</button><button class="btn" onclick="exportD()">EXPORT DATA</button><label class="btn">IMPORT DATA<input type="file" accept=".json" hidden onchange="importD(this)"></label></div></div></div>`:''}</div>`;
 if(S.t=='models')initM();M();if(S.t=='tests'&&T&&T.frq)initDr();AP.ui()}
