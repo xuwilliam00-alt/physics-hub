@@ -24,8 +24,8 @@ table{width:100%;border-collapse:collapse;font:12px ui-monospace,monospace}td,th
 .lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:start}.lab .side{position:sticky;top:0;max-height:80vh;overflow:auto}@media(max-width:900px){.lab{grid-template-columns:1fr}}input[type=range]{accent-color:#102b50;padding:0;border:0;background:none;height:20px}.ro{background:#f7f2e9;border:1px solid #e2d9ca;border-radius:8px;padding:8px 10px;margin:10px 0 2px;font:11px/1.5 ui-monospace,monospace;color:#57524a;min-height:34px}.grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:9px 0;border-top:1px solid #e2d9ca}.cl{padding:7px 0;border-bottom:1px solid #eee7d8;font:12.5px/1.6 system-ui}.cl:last-child{border:0}.btn:hover,.tab:hover{border-color:#1d1b18}.side .ctl{grid-template-columns:1fr 44px}.side .ctl label{grid-column:1/3}.side .ctl input{grid-column:1}.lab .side{max-height:none;overflow:visible}.math-display{display:block;overflow-x:auto;overflow-y:hidden;margin:.25em 0}.math-inline{display:inline-block;vertical-align:middle}
 .wkbox{height:340px;overflow:auto;border:1px solid var(--border);border-radius:10px;background:#e9e3d6;resize:vertical;min-height:160px;overscroll-behavior:contain}
 .wkbox canvas.wk{max-width:none;border:0;border-radius:0;box-shadow:0 0 0 1px #d8cfbd}
-.wkfs{position:fixed!important;inset:0;z-index:90;background:#f5f0e6;padding:12px;overflow:auto;display:block!important}
-.wkfs .wkbox{height:calc(100vh - 118px);resize:none}
+.wkfs{position:fixed!important;inset:0;z-index:90;background:#f5f0e6;padding:12px;overflow:hidden;display:flex!important;flex-direction:column;margin:0!important}.wkfs>*{flex-shrink:0}.wkfs>.meta{display:none}
+.wkfs>.wkbox{flex:1 1 0;min-height:0;height:auto;resize:none}.wkq{display:none}.wkfs>.wkq{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:6px;font:13px/1.45 system-ui;max-height:26vh;overflow:auto}
 .wkbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
 </style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css'"><script>
 // Load the KaTeX core. Physics Hub uses its own delimiter scanner below,
@@ -77,7 +77,7 @@ function onMsg(m){let d;try{d=JSON.parse(m)}catch(e){return}if(!d.q||d.s<=seq&&s
 const[x,y,z,w]=d.q,yaw=Math.atan2(2*(x*y-z*w),1-2*(x*x+z*z)),pit=Math.asin(cl(2*(y*z+x*w),-1,1));
 if(lastC===null||d.c!==lastC)center(yaw,pit);lastC=d.c;
 const P=Math.PI;let dy=yaw-ry;dy=((dy+P)%(2*P)+2*P)%(2*P)-P;
-const K=innerWidth/(A.sweep*P/180),n=performance.now()/1000;
+const K=innerWidth/(A.sweep*P/180)*(+d.k||1),n=performance.now()/1000;
 px=cl(fx.f(ox+dy*K,n),0,innerWidth-1);py=cl(fy.f(oy-(pit-rp)*K,n),0,innerHeight-1);pen=d.d?1:0;step()}
 function open(){if(ws||!A.on)return;state='connecting';ui();
 try{ws=new WebSocket(WSU)}catch(e){ws=null;state='blocked';ui();return}
@@ -186,8 +186,11 @@ function wset(id,s,ax,ay){const c=$('#c'+id),b=$('#b'+id);if(!c||!b)return;const
 function wz(id,m){wset(id,wsc(id)*m)}
 function wfit(id){const b=$('#b'+id),c=$('#c'+id);wset(id,Math.min(b.clientWidth/c.width,b.clientHeight/c.height),0,0);b.scrollLeft=0;b.scrollTop=0}
 function w100(id){const b=$('#b'+id);wset(id,b.clientWidth/800,0,0);b.scrollLeft=0;b.scrollTop=0}
-function wfs(id){const w=$('#w'+id),b=$('#b'+id),z=WK.z[id]||1;w.classList.toggle('wkfs');wset(id,z*b.clientWidth/800,0,0)}
-document.addEventListener('keydown',e=>{if(e.key=='Escape')document.querySelectorAll('.wkfs').forEach(d=>d.classList.remove('wkfs'))});
+function wfs(id){const w=$('#w'+id),b=$('#b'+id),z=WK.z[id]||1,on=w.classList.toggle('wkfs');
+if(on&&!w.querySelector('.wkq')){const[i,j]=id.split('_').map(Number),f=T.frq&&T.frq[i],p=f&&f.p[j];if(p){const h=document.createElement('div');h.className='wkq';h.innerHTML='<b>Question '+(i+1)+'</b> '+E(f.t)+'<br><b>'+E(p.l)+'</b> '+E(p.q);w.insertBefore(h,w.firstChild);M(h)}}
+const fb=w.querySelector('button[onclick^="wfs("]');if(fb)fb.textContent=on?'⛶ EXIT FULLSCREEN':'⛶ FULLSCREEN';
+wset(id,z*b.clientWidth/800,0,0)}
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){document.querySelectorAll('.wkfs').forEach(d=>d.classList.remove('wkfs'));document.querySelectorAll('button[onclick^="wfs("]').forEach(b=>b.textContent='⛶ FULLSCREEN')}});
 function wr(id,img){const c=$('#c'+id),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const im=new Image();im.onload=()=>{x.drawImage(im,0,0);const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const y=o.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,o.width,o.height);y.drawImage(c,0,0);T.dr[id]=o.toDataURL('image/png')};im.src=img}function wu(id,re){const H=WK.h[id];if(!H)return;const a=re?H.r:H.u,b=re?H.u:H.r;if(!a.length)return;b.push($('#c'+id).toDataURL());wr(id,a.pop())}document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||!WK.cur||/TEXTAREA|INPUT/.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(k=='z'||k=='y'){e.preventDefault();wu(WK.cur,k=='y'||e.shiftKey)}});function tw(id){const d=$('#w'+id),sh=d.style.display=='none';d.style.display=sh?'block':'none';if(sh){const b=$('#b'+id);wset(id,(WK.z[id]||1)*b.clientWidth/800,0,0)}}
 function wc(id){const c=$('#c'+id);c.getContext('2d').clearRect(0,0,c.width,c.height);delete T.dr[id]}
 function initDr(){T.dr=T.dr||{};document.querySelectorAll('canvas.wk').forEach(c=>{const id=c.id.slice(1),x=c.getContext('2d'),b=$('#b'+id);if(T.dr[id]){const im=new Image();im.onload=()=>x.drawImage(im,0,0);im.src=T.dr[id]}
